@@ -8,9 +8,9 @@ import {
   StyleSheet,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { supabase } from '../../../lib/supabase';
-import Colors from '../../../constants/Colors';
-import useColorScheme from '../../../hooks/useColorScheme';
+import { supabase } from '../../../../lib/supabase';
+import Colors from '../../../../constants/Colors';
+import useColorScheme from '../../../../hooks/useColorScheme';
 
 export default function PlansScreen() {
   const [plans, setPlans] = useState<any[]>([]);

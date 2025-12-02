@@ -1,8 +1,8 @@
 
 import { Tabs } from 'expo-router';
-import Colors from '../../constants/Colors';
+import Colors from '../../../constants/Colors';
 import { Ionicons } from '@expo/vector-icons';
-import useColorScheme from '../../hooks/useColorScheme';
+import useColorScheme from '../../../hooks/useColorScheme';
 
 export default function TabLayout() {
   const theme = useColorScheme(); 

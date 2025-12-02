@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { View, Text, FlatList, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { supabase } from '../../../../lib/supabase'
-import Colors from '../../../../constants/Colors';
-import useColorScheme from '../../../../hooks/useColorScheme';
+import { supabase } from '../../../../../lib/supabase'
+import Colors from '../../../../../constants/Colors';
+import useColorScheme from '../../../../../hooks/useColorScheme';
 
 
 export default function WorkoutsScreen() {
