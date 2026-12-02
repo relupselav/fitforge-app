@@ -1,0 +1,62 @@
+import { useState } from 'react';
+import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+
+import { Text } from '@/components/ui/text';
+import { colors, fontSize, radius, spacing } from '@/constants/theme';
+
+export type TextFieldProps = TextInputProps & {
+  label?: string;
+  error?: string | null;
+};
+
+/** Text input with an optional label and error message; the border highlights on focus and on error. */
+export function TextField({ label, error, style, onFocus, onBlur, ...rest }: TextFieldProps) {
+  const [focused, setFocused] = useState(false);
+
+  return (
+    <View style={styles.wrapper}>
+      {label ? (
+        <Text variant="label" color="textMuted">
+          {label}
+        </Text>
+      ) : null}
+      <TextInput
+        placeholderTextColor={colors.textMuted}
+        selectionColor={colors.highlight}
+        accessibilityLabel={label ?? rest.placeholder}
+        onFocus={(e) => {
+          setFocused(true);
+          onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          onBlur?.(e);
+        }}
+        style={[
+          styles.input,
+          { borderColor: error ? colors.danger : focused ? colors.highlight : colors.border },
+          style,
+        ]}
+        {...rest}
+      />
+      {error ? (
+        <Text variant="caption" color="danger">
+          {error}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrapper: { gap: spacing.xs },
+  input: {
+    minHeight: 48,
+    paddingHorizontal: spacing.lg,
+    borderWidth: 1,
+    borderRadius: radius.sm,
+    backgroundColor: colors.surface,
+    color: colors.text,
+    fontSize: fontSize.body,
+  },
+});

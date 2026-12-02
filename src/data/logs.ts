@@ -1,0 +1,115 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+
+import { queryKeys } from '@/data/query-keys';
+import { supabase } from '@/lib/supabase';
+import { toKg, toWeightUnit, type WeightUnit } from '@/lib/weight';
+
+/** A set completed during a session, before it is saved. */
+export type PerformedSet = {
+  workoutExerciseId: string;
+  exerciseId: string;
+  setNumber: number;
+  reps: number;
+  /** As written on the equipment, in `weightUnit`. */
+  weight: number;
+  weightUnit: WeightUnit;
+  /** The exercise's place in the routine (0-based), whatever order the session followed. */
+  plannedPosition: number;
+};
+
+/** Latest logged sessions with their set count and total volume (reps × weight, converted to kg). */
+export function useLogs() {
+  return useQuery({
+    queryKey: queryKeys.logs,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('workout_logs')
+        .select('id, date, created_at, duration_seconds, workout:workouts(name), sets(reps, weight, weight_unit)')
+        .order('created_at', { ascending: false })
+        .limit(100);
+      if (error) throw error;
+      return data.map(({ sets, ...log }) => ({
+        ...log,
+        setCount: sets.length,
+        volume: sets.reduce((sum, s) => sum + (s.reps ?? 0) * toKg(s.weight ?? 0, toWeightUnit(s.weight_unit)), 0),
+      }));
+    },
+  });
+}
+
+/** One logged session with its sets in the order they were done. */
+export function useLog(logId: string) {
+  return useQuery({
+    queryKey: queryKeys.log(logId),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('workout_logs')
+        .select(
+          'id, date, created_at, duration_seconds, workout:workouts(name), sets(id, set_number, reps, weight, weight_unit, performed_order, planned_position, created_at, exercise:exercises(id, name, equipment, variant))',
+        )
+        .eq('id', logId)
+        // Sessions logged before the order was recorded have no performed_order; they fall back to created_at.
+        .order('performed_order', { referencedTable: 'sets', ascending: true, nullsFirst: false })
+        .order('created_at', { referencedTable: 'sets', ascending: true })
+        .single();
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+/**
+ * Most recent weight and its unit per exercise, to prefill the session inputs:
+ * an exercise last done in lb starts in lb.
+ */
+export function useLastWeights(exerciseIds: string[]) {
+  return useQuery({
+    queryKey: [...queryKeys.lastWeights, [...exerciseIds].sort()],
+    enabled: exerciseIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('sets')
+        .select('exercise_id, weight, weight_unit')
+        .in('exercise_id', exerciseIds)
+        .not('weight', 'is', null)
+        .order('created_at', { ascending: false })
+        .limit(200);
+      if (error) throw error;
+      const latest = new Map<string, { weight: number; unit: WeightUnit }>();
+      for (const row of data) {
+        if (row.exercise_id && row.weight !== null && !latest.has(row.exercise_id)) {
+          latest.set(row.exercise_id, { weight: row.weight, unit: toWeightUnit(row.weight_unit) });
+        }
+      }
+      return latest;
+    },
+  });
+}
+
+/** Saves a finished session and its sets, in the order they were done, through the `log_workout` RPC. */
+export function useLogWorkout() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { workoutId: string; durationSeconds: number; sets: PerformedSet[] }) => {
+      const { data, error } = await supabase.rpc('log_workout', {
+        p_workout_id: input.workoutId,
+        p_duration_seconds: input.durationSeconds,
+        p_sets: input.sets.map((s) => ({
+          workout_exercise_id: s.workoutExerciseId,
+          exercise_id: s.exerciseId,
+          set_number: s.setNumber,
+          reps: s.reps,
+          weight: s.weight,
+          weight_unit: s.weightUnit,
+          planned_position: s.plannedPosition,
+        })),
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.logs });
+      queryClient.invalidateQueries({ queryKey: queryKeys.lastWeights });
+    },
+  });
+}
