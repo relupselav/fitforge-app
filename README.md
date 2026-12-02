@@ -1,6 +1,6 @@
 # Fitforge
 
-A minimal, dark workout tracker for iOS, Android and the web, in Spanish. Build your routines, train them
+A minimal workout tracker for iOS, Android and the web, in Spanish. Build your routines, train them
 set by set with a rest timer, and see how your training relates to your menstrual cycle.
 
 Most trackers treat every week the same. Strength, energy and how a session feels change across the cycle,
@@ -21,7 +21,7 @@ guessing.
   polea…) and variant (agarre supino, unilateral, sentado…) are separate fields, so names stay short. You
   can add your own exercises, and attach a note to any exercise (seat height, cable station, grip) that
   shows every time you train it.
-- **Session summary.** Duration, sets and total volume. Rate how it felt with a face (😣 to 😄) and leave an
+- **Session summary.** Duration, sets and the order you followed. Rate how it felt with one of five faces and leave an
   optional comment.
 - **Cycle calendar.**
   - Mark your period days, and log energy (1–5) and symptoms for any day.
@@ -30,6 +30,9 @@ guessing.
 - **Progress by phase.** Sessions, sets per session, how sessions felt, energy, and your top weights on
   your most-trained exercises, compared across cycle phases. Plus your weekly stats and full session
   history.
+
+- **Your look.** Four palettes (green and violet, pink, aqua, terracotta), each in dark or light mode, or
+  following the phone's setting. Choose in Perfil; the choice is remembered on the device.
 
 Cycle phases are **estimates** based on the periods you mark: the average of your recent cycles, with
 ovulation placed 14 days before the next period. They are for spotting patterns, not medical advice.
