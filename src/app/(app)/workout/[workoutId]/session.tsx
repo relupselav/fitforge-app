@@ -28,14 +28,14 @@ import {
   formatWeight,
   parseRepRange,
 } from '@/lib/format';
-import { convertWeight, otherWeightUnit, toKg, WEIGHT_STEP, type WeightUnit } from '@/lib/weight';
+import { convertWeight, otherWeightUnit, WEIGHT_STEP, type WeightUnit } from '@/lib/weight';
 
 const REST_SECONDS = 120;
 
 /** Called from event handlers only (reads the clock). */
 const restDeadline = () => Date.now() + REST_SECONDS * 1000;
 
-type Summary = { logId: string; durationSeconds: number; setCount: number; volume: number; order: string | null };
+type Summary = { logId: string; durationSeconds: number; setCount: number; order: string | null };
 
 /** A routine row whose exercise still exists (rows whose exercise was deleted can't be performed). */
 type SessionItem = WorkoutExerciseItem & { exercise: NonNullable<WorkoutExerciseItem['exercise']> };
@@ -139,7 +139,6 @@ export default function SessionScreen() {
             logId,
             durationSeconds,
             setCount: performed.length,
-            volume: performed.reduce((sum, s) => sum + s.reps * toKg(s.weight, s.weightUnit), 0),
             order: formatExerciseOrder(performed.map((s) => s.plannedPosition)),
           }),
       },
@@ -335,7 +334,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 /**
- * After saving: duration, sets, volume and order, then a face for how it felt and an optional
+ * After saving: duration, sets and order, then a face for how it felt and an optional
  * comment. Both are optional; "Listo" saves them on the session (if any) and closes.
  */
 function SessionSummary({ summary }: { summary: Summary }) {
@@ -362,7 +361,6 @@ function SessionSummary({ summary }: { summary: Summary }) {
         <View style={styles.stats}>
           <Stat label="Duración" value={formatDuration(summary.durationSeconds)} />
           <Stat label="Series" value={String(summary.setCount)} />
-          <Stat label="Volumen" value={`${Math.round(summary.volume)} kg`} />
         </View>
         {summary.order ? (
           <Text variant="body" color="textMuted">

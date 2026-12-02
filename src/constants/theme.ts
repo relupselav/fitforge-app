@@ -23,7 +23,7 @@ export const colors = {
   danger: '#F87171',
   /** Cycle phases in the calendar and the by-phase stats. */
   phaseMenstrual: '#F472B6',
-  phaseFollicular: '#4ADE80',
+  phaseFollicular: '#38BDF8',
   phaseOvulation: '#A78BFA',
   phaseLuteal: '#FBBF24',
 } as const;

@@ -1,6 +1,7 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { MoodIcon } from '@/components/mood-picker';
 import { ErrorState, LoadingState } from '@/components/ui/states';
 import { Text } from '@/components/ui/text';
 import { moodOf } from '@/constants/moods';
@@ -54,9 +55,10 @@ export default function LogScreen() {
         {mood || log.data.notes ? (
           <View style={styles.card}>
             {mood ? (
-              <Text variant="body">
-                {mood.emoji} {mood.label}
-              </Text>
+              <View style={styles.mood}>
+                <MoodIcon value={log.data.mood} size={28} />
+                <Text variant="body">{mood.label}</Text>
+              </View>
             ) : null}
             {log.data.notes ? (
               <Text variant="label" color="textMuted" style={styles.comment}>
@@ -96,4 +98,5 @@ const styles = StyleSheet.create({
   card: { gap: spacing.xs, padding: spacing.lg, borderRadius: radius.md, backgroundColor: colors.surface },
   name: { fontWeight: '600', marginBottom: spacing.xs },
   comment: { fontStyle: 'italic' },
+  mood: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
 });

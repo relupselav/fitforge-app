@@ -1,8 +1,8 @@
+import { MaterialIcons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Text } from '@/components/ui/text';
-import { MOODS } from '@/constants/moods';
-import { colors, radius, spacing } from '@/constants/theme';
+import { MOODS, moodOf } from '@/constants/moods';
+import { colors, spacing } from '@/constants/theme';
 
 type MoodPickerProps = {
   value: number | null;
@@ -10,7 +10,7 @@ type MoodPickerProps = {
   onChange: (value: number | null) => void;
 };
 
-/** Row of five faces to rate how a session felt; the chosen one is outlined and labelled. */
+/** The three outline faces of the design; the chosen one turns purple. */
 export function MoodPicker({ value, onChange }: MoodPickerProps) {
   return (
     <View style={styles.row} accessibilityRole="radiogroup">
@@ -22,12 +22,10 @@ export function MoodPicker({ value, onChange }: MoodPickerProps) {
             accessibilityRole="radio"
             accessibilityLabel={mood.label}
             accessibilityState={{ selected }}
+            hitSlop={8}
             onPress={() => onChange(selected ? null : mood.value)}
-            style={({ pressed }) => [styles.option, selected && styles.selected, pressed && { opacity: 0.6 }]}>
-            <Text style={[styles.emoji, value !== null && !selected && styles.dimmed]}>{mood.emoji}</Text>
-            <Text variant="caption" color={selected ? 'highlight' : 'textMuted'} numberOfLines={1}>
-              {mood.label}
-            </Text>
+            style={({ pressed }) => pressed && { opacity: 0.6 }}>
+            <MaterialIcons name={mood.icon} size={52} color={selected ? colors.highlight : colors.text} />
           </Pressable>
         );
       })}
@@ -35,20 +33,13 @@ export function MoodPicker({ value, onChange }: MoodPickerProps) {
   );
 }
 
+/** A session's face, for lists and details; nothing when the session wasn't rated. */
+export function MoodIcon({ value, size = 20 }: { value: number | null | undefined; size?: number }) {
+  const mood = moodOf(value);
+  if (!mood) return null;
+  return <MaterialIcons name={mood.icon} size={size} color={colors.highlight} accessibilityLabel={mood.label} />;
+}
+
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: spacing.xs, alignSelf: 'stretch' },
-  option: {
-    flex: 1,
-    alignItems: 'center',
-    gap: spacing.xs,
-    paddingVertical: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: 'transparent',
-    backgroundColor: colors.surface,
-  },
-  selected: { borderColor: colors.highlight, backgroundColor: colors.surfaceRaised },
-  emoji: { fontSize: 32, lineHeight: 40 },
-  // Once one face is chosen, the others fade so the choice stands out.
-  dimmed: { opacity: 0.4 },
+  row: { flexDirection: 'row', justifyContent: 'center', gap: spacing.xl },
 });

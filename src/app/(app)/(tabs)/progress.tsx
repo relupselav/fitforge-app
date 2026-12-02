@@ -1,12 +1,13 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { FlatList, StyleSheet, View } from 'react-native';
 
+import { MoodIcon } from '@/components/mood-picker';
 import { PhaseStats } from '@/components/phase-stats';
 import { ListItem } from '@/components/ui/list-item';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
 import { TabScreen } from '@/components/ui/tab-screen';
 import { Text } from '@/components/ui/text';
-import { moodOf } from '@/constants/moods';
 import { colors, radius, spacing } from '@/constants/theme';
 import { useCycleDays } from '@/data/cycle';
 import { useLogs } from '@/data/logs';
@@ -72,7 +73,13 @@ export default function ProgressScreen() {
         }
         renderItem={({ item }) => (
           <ListItem
-            title={[item.workout?.name ?? 'Rutina eliminada', moodOf(item.mood)?.emoji].filter(Boolean).join(' ')}
+            title={item.workout?.name ?? 'Rutina eliminada'}
+            trailing={
+              <View style={styles.trailing}>
+                <MoodIcon value={item.mood} />
+                <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
+              </View>
+            }
             subtitle={[
               formatDate(item.date),
               pluralize(item.setCount, 'serie', 'series'),
@@ -102,5 +109,6 @@ const styles = StyleSheet.create({
   list: { flexGrow: 1, gap: spacing.sm, paddingHorizontal: spacing.xl, paddingBottom: spacing.xl },
   header: { gap: spacing.lg, paddingBottom: spacing.xs },
   stats: { flexDirection: 'row', gap: spacing.md },
+  trailing: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   stat: { flex: 1, gap: spacing.xs, padding: spacing.lg, borderRadius: radius.md, backgroundColor: colors.surface },
 });

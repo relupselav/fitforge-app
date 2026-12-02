@@ -3,12 +3,12 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { MoodIcon } from '@/components/mood-picker';
 import { Chip } from '@/components/ui/chip';
 import { ListItem } from '@/components/ui/list-item';
 import { ErrorState, LoadingState } from '@/components/ui/states';
 import { TabScreen } from '@/components/ui/tab-screen';
 import { Text } from '@/components/ui/text';
-import { moodOf } from '@/constants/moods';
 import { colors, radius, spacing } from '@/constants/theme';
 import { useCycleDays, useSaveCycleDay, type CycleDay } from '@/data/cycle';
 import { useLogs } from '@/data/logs';
@@ -373,7 +373,13 @@ function DayPanel({
           {logs.map((log) => (
             <ListItem
               key={log.id}
-              title={[log.workout?.name ?? 'Rutina eliminada', moodOf(log.mood)?.emoji].filter(Boolean).join(' ')}
+              title={log.workout?.name ?? 'Rutina eliminada'}
+              trailing={
+                <View style={styles.trailing}>
+                  <MoodIcon value={log.mood} />
+                  <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
+                </View>
+              }
               subtitle={[
                 pluralize(log.setCount, 'serie', 'series'),
                 log.duration_seconds ? formatDuration(log.duration_seconds) : null,
@@ -422,4 +428,5 @@ const styles = StyleSheet.create({
   phaseRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   section: { gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  trailing: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
 });
