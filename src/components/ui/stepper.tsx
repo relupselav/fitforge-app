@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 
 import { Text } from '@/components/ui/text';
-import { colors, fontSize, radius, spacing } from '@/constants/theme';
+import { fontSize, radius, spacing } from '@/constants/theme';
+import { makeStyles, useTheme } from '@/providers/theme-provider';
 
 type StepperProps = {
   label: string;
@@ -19,6 +20,8 @@ type StepperProps = {
 
 /** Numeric input with − / + buttons. The number itself is also directly editable. */
 export function Stepper({ label, value, onChange, step = 1, min = 0, max = 9999, suffix, accessory }: StepperProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   // Raw text while typing, so in-between input like "20," or "2." stays on screen.
   const [draft, setDraft] = useState<string | null>(null);
   const clamp = (n: number) => Math.min(max, Math.max(min, n));
@@ -91,6 +94,8 @@ function StepButton({
   disabled: boolean;
   onPress: () => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
@@ -104,7 +109,7 @@ function StepButton({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   wrapper: { gap: spacing.xs, flex: 1 },
   row: {
     flexDirection: 'row',
@@ -132,4 +137,4 @@ const styles = StyleSheet.create({
     padding: 0,
     fontVariant: ['tabular-nums'],
   },
-});
+}));

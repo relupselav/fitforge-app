@@ -1,11 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Stepper } from '@/components/ui/stepper';
 import { Text } from '@/components/ui/text';
-import { colors, radius, spacing } from '@/constants/theme';
+import { radius, spacing } from '@/constants/theme';
 import { formatRepRange, type RepRange } from '@/lib/format';
+import { makeStyles, useTheme } from '@/providers/theme-provider';
 
 export type ExerciseConfig = { sets: number; reps: RepRange };
 
@@ -40,6 +41,8 @@ export function ExerciseConfigRow({
   actions,
   leading,
 }: ExerciseConfigRowProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { sets, reps } = value;
 
   return (
@@ -96,7 +99,7 @@ export function ExerciseConfigRow({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: {
     borderRadius: radius.md,
     backgroundColor: colors.surface,
@@ -111,4 +114,4 @@ const styles = StyleSheet.create({
   body: { gap: spacing.md, paddingHorizontal: spacing.lg, paddingBottom: spacing.lg },
   repsRow: { flexDirection: 'row', gap: spacing.md },
   actions: { flexDirection: 'row', gap: spacing.md, justifyContent: 'flex-end' },
-});
+}));

@@ -1,13 +1,14 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Text } from '@/components/ui/text';
-import { colors, radius, spacing } from '@/constants/theme';
+import { radius, spacing } from '@/constants/theme';
 import type { CycleDay } from '@/data/cycle';
 import { exerciseSetup } from '@/data/exercises';
 import type { useLogs } from '@/data/logs';
 import { buildCycleModel, phaseOn, PHASES, toISODate, type Phase } from '@/lib/cycle';
 import { formatWeight } from '@/lib/format';
 import { toKg, toWeightUnit } from '@/lib/weight';
+import { makeStyles, useTheme } from '@/providers/theme-provider';
 
 type Log = NonNullable<ReturnType<typeof useLogs>['data']>[number];
 
@@ -24,6 +25,8 @@ const oneDecimal = (value: number | null) => (value === null ? '—' : String(Ma
  * estimated from the period days marked in the calendar.
  */
 export function PhaseStats({ logs, cycleDays }: { logs: Log[]; cycleDays: CycleDay[] }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const model = buildCycleModel(
     cycleDays.filter((d) => d.period).map((d) => d.date),
     toISODate(new Date()),
@@ -142,6 +145,7 @@ export function PhaseStats({ logs, cycleDays }: { logs: Log[]; cycleDays: CycleD
 }
 
 function StatRow({ label, caption, values }: { label: string; caption?: string | null; values: string[] }) {
+  const styles = useStyles();
   return (
     <View style={styles.row}>
       <View style={styles.rowLabel}>
@@ -163,11 +167,11 @@ function StatRow({ label, caption, values }: { label: string; caption?: string |
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: { gap: spacing.md, padding: spacing.lg, borderRadius: radius.md, backgroundColor: colors.surface },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   rowLabel: { flex: 1.6, gap: 2 },
   phaseHeader: { flex: 1, alignItems: 'center', gap: 2 },
   swatch: { width: 10, height: 10, borderRadius: radius.pill },
   value: { flex: 1, textAlign: 'center', fontVariant: ['tabular-nums'] },
-});
+}));

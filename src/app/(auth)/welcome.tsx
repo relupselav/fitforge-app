@@ -1,13 +1,15 @@
 import { Link } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { colors, spacing } from '@/constants/theme';
+import { spacing } from '@/constants/theme';
+import { makeStyles } from '@/providers/theme-provider';
 
 /** Landing screen with links to sign in or create an account. */
 export default function WelcomeScreen() {
+  const styles = useStyles();
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.hero}>
@@ -34,7 +36,7 @@ export default function WelcomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -43,4 +45,4 @@ const styles = StyleSheet.create({
   },
   hero: { flex: 1, justifyContent: 'center', gap: spacing.md },
   actions: { gap: spacing.md },
-});
+}));

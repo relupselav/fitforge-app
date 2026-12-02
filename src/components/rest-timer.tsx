@@ -1,11 +1,12 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { colors, radius, spacing } from '@/constants/theme';
+import { radius, spacing } from '@/constants/theme';
 import { formatClock } from '@/lib/format';
+import { makeStyles } from '@/providers/theme-provider';
 
 type RestTimerProps = {
   /** Epoch ms when the rest ends. Based on wall-clock time, so it stays correct if the app is backgrounded. */
@@ -16,6 +17,7 @@ type RestTimerProps = {
 
 /** Countdown between sets with +15 s and skip actions; vibrates when it ends. */
 export function RestTimer({ endsAt, onExtend, onDone }: RestTimerProps) {
+  const styles = useStyles();
   const [remaining, setRemaining] = useState(() => Math.max(0, (endsAt - Date.now()) / 1000));
 
   useEffect(() => {
@@ -46,7 +48,7 @@ export function RestTimer({ endsAt, onExtend, onDone }: RestTimerProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: {
     alignItems: 'center',
     gap: spacing.sm,
@@ -56,4 +58,4 @@ const styles = StyleSheet.create({
   },
   actions: { flexDirection: 'row', gap: spacing.md, alignSelf: 'stretch' },
   action: { flex: 1 },
-});
+}));

@@ -1,18 +1,20 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { MoodIcon } from '@/components/mood-picker';
 import { ErrorState, LoadingState } from '@/components/ui/states';
 import { Text } from '@/components/ui/text';
 import { moodOf } from '@/constants/moods';
-import { colors, radius, spacing } from '@/constants/theme';
+import { radius, spacing } from '@/constants/theme';
 import { exerciseSetup } from '@/data/exercises';
 import { useLog } from '@/data/logs';
 import { formatDate, formatDuration, formatExerciseOrder, formatWeight } from '@/lib/format';
 import { toWeightUnit } from '@/lib/weight';
+import { makeStyles } from '@/providers/theme-provider';
 
 /** A logged session: its date, duration, how it felt, the order the exercises were done in, and their sets. */
 export default function LogScreen() {
+  const styles = useStyles();
   const { logId } = useLocalSearchParams<{ logId: string }>();
   const log = useLog(logId);
 
@@ -93,10 +95,10 @@ export default function LogScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   content: { gap: spacing.md, padding: spacing.xl },
   card: { gap: spacing.xs, padding: spacing.lg, borderRadius: radius.md, backgroundColor: colors.surface },
   name: { fontWeight: '600', marginBottom: spacing.xs },
   comment: { fontStyle: 'italic' },
   mood: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-});
+}));

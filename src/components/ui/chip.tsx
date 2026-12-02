@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable } from 'react-native';
 
 import { Text } from '@/components/ui/text';
-import { colors, radius, spacing } from '@/constants/theme';
+import { radius, spacing } from '@/constants/theme';
+import { makeStyles } from '@/providers/theme-provider';
 
 type ChipProps = {
   label: string;
@@ -11,6 +12,7 @@ type ChipProps = {
 
 /** Toggleable pill used for filters. */
 export function Chip({ label, selected, onPress }: ChipProps) {
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
@@ -24,7 +26,7 @@ export function Chip({ label, selected, onPress }: ChipProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   chip: {
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
@@ -33,4 +35,4 @@ const styles = StyleSheet.create({
   },
   idle: { backgroundColor: colors.surface, borderColor: colors.border },
   selected: { backgroundColor: colors.highlight, borderColor: colors.highlight },
-});
+}));

@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Text } from '@/components/ui/text';
-import { colors, radius, spacing } from '@/constants/theme';
+import { radius, spacing } from '@/constants/theme';
+import { makeStyles, useTheme } from '@/providers/theme-provider';
 
 type ListItemProps = {
   title: string;
@@ -35,6 +36,8 @@ export function ListItem({
   expanded,
   accessibilityHint,
 }: ListItemProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const row = (
     <>
       <View style={styles.text}>
@@ -71,7 +74,7 @@ export function ListItem({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: {
     borderRadius: radius.md,
     borderWidth: 1,
@@ -84,4 +87,4 @@ const styles = StyleSheet.create({
   body: { paddingHorizontal: spacing.lg },
   text: { flex: 1, gap: 2 },
   title: { fontWeight: '600' },
-});
+}));

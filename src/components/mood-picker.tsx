@@ -2,7 +2,8 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { MOODS, moodOf } from '@/constants/moods';
-import { colors, spacing } from '@/constants/theme';
+import { spacing } from '@/constants/theme';
+import { useTheme } from '@/providers/theme-provider';
 
 type MoodPickerProps = {
   value: number | null;
@@ -12,6 +13,7 @@ type MoodPickerProps = {
 
 /** The three outline faces of the design; the chosen one turns purple. */
 export function MoodPicker({ value, onChange }: MoodPickerProps) {
+  const { colors } = useTheme();
   return (
     <View style={styles.row} accessibilityRole="radiogroup">
       {MOODS.map((mood) => {
@@ -35,6 +37,7 @@ export function MoodPicker({ value, onChange }: MoodPickerProps) {
 
 /** A session's face, for lists and details; nothing when the session wasn't rated. */
 export function MoodIcon({ value, size = 20 }: { value: number | null | undefined; size?: number }) {
+  const { colors } = useTheme();
   const mood = moodOf(value);
   if (!mood) return null;
   return <MaterialIcons name={mood.icon} size={size} color={colors.highlight} accessibilityLabel={mood.label} />;

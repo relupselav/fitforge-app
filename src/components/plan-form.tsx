@@ -8,10 +8,11 @@ import { ListItem } from '@/components/ui/list-item';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
 import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
-import { colors, spacing } from '@/constants/theme';
+import { spacing } from '@/constants/theme';
 import { useSavePlan } from '@/data/plans';
 import { useWorkouts } from '@/data/workouts';
 import { pluralize } from '@/lib/format';
+import { useTheme } from '@/providers/theme-provider';
 
 type PlanFormProps = {
   /** Null when creating a new plan. */
@@ -32,6 +33,7 @@ export function PlanForm({
   submitLabel,
   onSaved,
 }: PlanFormProps) {
+  const { colors } = useTheme();
   const workouts = useWorkouts();
   const savePlan = useSavePlan();
   const [name, setName] = useState(initialName);

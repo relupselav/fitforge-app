@@ -7,16 +7,18 @@ import { ListItem } from '@/components/ui/list-item';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
 import { TabScreen } from '@/components/ui/tab-screen';
 import { Text } from '@/components/ui/text';
-import { colors, spacing } from '@/constants/theme';
+import { spacing } from '@/constants/theme';
 import { usePlans } from '@/data/plans';
 import { useWorkouts } from '@/data/workouts';
 import { pluralize } from '@/lib/format';
+import { useTheme } from '@/providers/theme-provider';
 
 /** Grouping into plans is offered once there is more than one routine. */
 const MIN_ROUTINES_FOR_PLAN = 2;
 
 /** Home tab: every routine, plus the plans that group them. */
 export default function RoutinesScreen() {
+  const { colors } = useTheme();
   const workouts = useWorkouts();
   const plans = usePlans();
 

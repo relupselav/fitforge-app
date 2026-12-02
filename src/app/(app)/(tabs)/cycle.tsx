@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { MoodIcon } from '@/components/mood-picker';
 import { Chip } from '@/components/ui/chip';
@@ -9,7 +9,7 @@ import { ListItem } from '@/components/ui/list-item';
 import { ErrorState, LoadingState } from '@/components/ui/states';
 import { TabScreen } from '@/components/ui/tab-screen';
 import { Text } from '@/components/ui/text';
-import { colors, radius, spacing } from '@/constants/theme';
+import { radius, spacing } from '@/constants/theme';
 import { useCycleDays, useSaveCycleDay, type CycleDay } from '@/data/cycle';
 import { useLogs } from '@/data/logs';
 import {
@@ -23,6 +23,7 @@ import {
   type CycleModel,
 } from '@/lib/cycle';
 import { formatDuration, pluralize } from '@/lib/format';
+import { makeStyles, useTheme } from '@/providers/theme-provider';
 
 const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 const ENERGY_LEVELS = [1, 2, 3, 4, 5];
@@ -40,6 +41,7 @@ const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1
  * Tapping a day shows its phase and sessions, and logs period, energy and symptoms for it.
  */
 export default function CycleScreen() {
+  const styles = useStyles();
   const cycleDays = useCycleDays();
   const logs = useLogs();
   const today = toISODate(new Date());
@@ -125,6 +127,7 @@ function MonthCalendar({
   selected: string;
   onSelect: (date: string) => void;
 }) {
+  const styles = useStyles();
   const year = month.getFullYear();
   const monthIndex = month.getMonth();
   const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
@@ -186,6 +189,7 @@ function MonthArrow({
   label: string;
   onPress: () => void;
 }) {
+  const { colors } = useTheme();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} hitSlop={12} onPress={onPress}>
       <Ionicons name={icon} size={22} color={colors.text} />
@@ -210,6 +214,8 @@ function DayCell({
   selected: boolean;
   onPress: () => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const info = phaseOn(model, date);
   const period = model.periodDays.has(date);
   const isToday = date === model.today;
@@ -241,7 +247,7 @@ function DayCell({
         ]}>
         <Text
           variant="label"
-          color={period ? 'accentText' : isToday ? 'accent' : 'text'}
+          color={period ? 'onPhase' : isToday ? 'accent' : 'text'}
           style={[isToday && styles.today, info?.predicted && !period && styles.predicted]}>
           {Number(date.slice(8))}
         </Text>
@@ -253,6 +259,8 @@ function DayCell({
 
 /** What the colors in the calendar mean. */
 function Legend() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <View style={styles.legend}>
       {PHASES.map((phase) => (
@@ -285,6 +293,8 @@ function DayPanel({
     mood: number | null;
   }[];
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const saveDay = useSaveCycleDay();
   const info = phaseOn(model, day.date);
   const future = day.date > model.today;
@@ -395,7 +405,7 @@ function DayPanel({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   content: { gap: spacing.lg, paddingHorizontal: spacing.xl, paddingBottom: spacing.xl },
   calendar: { gap: spacing.xs },
   monthHeader: {
@@ -429,4 +439,4 @@ const styles = StyleSheet.create({
   section: { gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   trailing: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-});
+}));

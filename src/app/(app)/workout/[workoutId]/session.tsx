@@ -15,7 +15,7 @@ import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
 import { Stepper } from '@/components/ui/stepper';
 import { TextField } from '@/components/ui/text-field';
 import { Text } from '@/components/ui/text';
-import { colors, radius, spacing } from '@/constants/theme';
+import { radius, spacing } from '@/constants/theme';
 import { exerciseSetup, useSaveExerciseNote } from '@/data/exercises';
 import { useLastWeights, useLogWorkout, useRateLog, type PerformedSet } from '@/data/logs';
 import { useWorkout, type WorkoutExerciseItem } from '@/data/workouts';
@@ -29,6 +29,7 @@ import {
   parseRepRange,
 } from '@/lib/format';
 import { convertWeight, otherWeightUnit, WEIGHT_STEP, type WeightUnit } from '@/lib/weight';
+import { makeStyles, useTheme } from '@/providers/theme-provider';
 
 const REST_SECONDS = 120;
 
@@ -51,6 +52,7 @@ const targetSets = (item: WorkoutExerciseItem) => item.target_sets ?? 3;
  * Exercises can be done in any order; the order followed is saved.
  */
 export default function SessionScreen() {
+  const styles = useStyles();
   useKeepAwake();
   const { workoutId } = useLocalSearchParams<{ workoutId: string }>();
   const navigation = useNavigation();
@@ -247,6 +249,8 @@ function ExerciseCard({
   onComplete: () => void;
   onUndo: () => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const target = targetSets(item);
   const done = sets.length >= target;
   const subtitle = [
@@ -325,6 +329,7 @@ function ExerciseCard({
 
 /** Labelled summary number. */
 function Stat({ label, value }: { label: string; value: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.stat}>
       <Text variant="caption">{label}</Text>
@@ -338,6 +343,8 @@ function Stat({ label, value }: { label: string; value: string }) {
  * comment. Both are optional; "Listo" saves them on the session (if any) and closes.
  */
 function SessionSummary({ summary }: { summary: Summary }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const rateLog = useRateLog();
   const [mood, setMood] = useState<number | null>(null);
   const [notes, setNotes] = useState('');
@@ -399,6 +406,8 @@ function SessionSummary({ summary }: { summary: Summary }) {
  * Saved as soon as it's confirmed, independent of the session.
  */
 function SetupNote({ exerciseId, note }: { exerciseId: string; note: string | null }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const saveNote = useSaveExerciseNote(exerciseId);
   const [draft, setDraft] = useState<string | null>(null);
 
@@ -449,6 +458,8 @@ function SetupNote({ exerciseId, note }: { exerciseId: string; note: string | nu
 
 /** Total session time, updated every second. */
 function Elapsed({ startedAt }: { startedAt: number }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -469,6 +480,7 @@ function Elapsed({ startedAt }: { startedAt: number }) {
 
 /** kg ⇄ lb button inside the weight stepper, sized like its − / + buttons; tapping converts the weight. */
 function UnitToggle({ unit, onToggle }: { unit: WeightUnit; onToggle: () => void }) {
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
@@ -495,6 +507,7 @@ function ProgressSegment({
   current: boolean;
   onPress: () => void;
 }) {
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
@@ -508,7 +521,7 @@ function ProgressSegment({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   flex: { flex: 1 },
   center: { textAlign: 'center' },
   topBar: {
@@ -575,4 +588,4 @@ const styles = StyleSheet.create({
   complete: { flex: 2 },
   summary: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.xl, padding: spacing.xl },
   feedback: { alignSelf: 'stretch', gap: spacing.md },
-});
+}));

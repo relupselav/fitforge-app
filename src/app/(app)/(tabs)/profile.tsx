@@ -1,18 +1,21 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
+import { AppearanceSettings } from '@/components/appearance-settings';
 import { Button } from '@/components/ui/button';
 import { TabScreen } from '@/components/ui/tab-screen';
 import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
-import { colors, radius, spacing } from '@/constants/theme';
+import { radius, spacing } from '@/constants/theme';
 import { useProfile, useUpdateProfileName } from '@/data/profile';
 import { queryClient } from '@/lib/query-client';
 import { supabase } from '@/lib/supabase';
 import { useAuth, useUserId } from '@/providers/auth-provider';
+import { makeStyles } from '@/providers/theme-provider';
 
-/** Account details, editable display name and sign-out. */
+/** Account details, editable display name, appearance and sign-out. */
 export default function ProfileScreen() {
+  const styles = useStyles();
   const { session } = useAuth();
   const userId = useUserId();
   const profile = useProfile(userId);
@@ -74,13 +77,15 @@ export default function ProfileScreen() {
           ) : null}
         </View>
 
+        <AppearanceSettings />
+
         <Button title="Cerrar sesión" variant="danger" onPress={handleSignOut} loading={signingOut} />
       </ScrollView>
     </TabScreen>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   content: { padding: spacing.xl, gap: spacing.xl },
   card: {
     flexDirection: 'row',
@@ -101,4 +106,4 @@ const styles = StyleSheet.create({
   cardText: { flex: 1, gap: 2 },
   name: { fontWeight: '600' },
   section: { gap: spacing.md },
-});
+}));

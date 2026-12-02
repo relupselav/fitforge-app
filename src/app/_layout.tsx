@@ -9,22 +9,33 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { navigationTheme } from '@/constants/theme';
 import { queryClient } from '@/lib/query-client';
 import { AuthProvider, useAuth } from '@/providers/auth-provider';
+import { ThemeProvider as AppThemeProvider, useTheme } from '@/providers/theme-provider';
 
 SplashScreen.preventAutoHideAsync();
 
-/** Root layout: app-wide providers (gestures, React Query, auth, navigation theme). */
+/** Root layout: app-wide providers (gestures, React Query, auth, the user's theme). */
 export default function RootLayout() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <ThemeProvider value={navigationTheme}>
-            <StatusBar style="light" />
-            <RootNavigator />
-          </ThemeProvider>
+          <AppThemeProvider>
+            <ThemedNavigation />
+          </AppThemeProvider>
         </AuthProvider>
       </QueryClientProvider>
     </GestureHandlerRootView>
+  );
+}
+
+/** Navigation and status bar in the user's palette and mode. */
+function ThemedNavigation() {
+  const { colors, mode } = useTheme();
+  return (
+    <ThemeProvider value={navigationTheme(colors, mode)}>
+      <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
+      <RootNavigator />
+    </ThemeProvider>
   );
 }
 

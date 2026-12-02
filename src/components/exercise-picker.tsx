@@ -7,8 +7,9 @@ import { ExerciseFilters } from '@/components/exercise-filters';
 import { Button } from '@/components/ui/button';
 import { ListItem } from '@/components/ui/list-item';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
-import { colors, spacing } from '@/constants/theme';
+import { spacing } from '@/constants/theme';
 import { exerciseSubtitle, useExerciseFilter, useExercises } from '@/data/exercises';
+import { useTheme } from '@/providers/theme-provider';
 
 type ExercisePickerProps = {
   selectedIds: string[];
@@ -24,6 +25,7 @@ type ExercisePickerProps = {
  * When nothing matches, offers to create the exercise; it then shows up in the list.
  */
 export function ExercisePicker({ selectedIds, onToggle, excludeIds = [], header }: ExercisePickerProps) {
+  const { colors } = useTheme();
   const exercises = useExercises();
   const available = exercises.data?.filter((e) => !excludeIds.includes(e.id));
   const filter = useExerciseFilter(available);

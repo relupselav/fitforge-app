@@ -1,11 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { NativeTabs } from 'expo-router/native-tabs';
 
-import { colors } from '@/constants/theme';
 import { tabs } from '@/constants/tabs';
+import { useTheme } from '@/providers/theme-provider';
 
 /** Native bottom tabs (iOS and Android): routines, cycle, progress and profile. */
 export default function TabsLayout() {
+  const { colors } = useTheme();
   return (
     <NativeTabs
       backgroundColor={colors.background}

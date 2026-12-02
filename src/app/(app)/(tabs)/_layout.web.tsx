@@ -1,14 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 
-import { colors } from '@/constants/theme';
 import { tabs } from '@/constants/tabs';
+import { useTheme } from '@/providers/theme-provider';
 
 /**
  * Web bottom tabs. Native tabs can't draw vector icons on web,
  * so the web build uses the JavaScript tab bar with the same tabs and icons.
  */
 export default function TabsLayout() {
+  const { colors } = useTheme();
   return (
     <Tabs
       screenOptions={{

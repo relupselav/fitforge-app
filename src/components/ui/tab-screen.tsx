@@ -1,9 +1,10 @@
 import type { PropsWithChildren, ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/ui/text';
-import { colors, spacing } from '@/constants/theme';
+import { spacing } from '@/constants/theme';
+import { makeStyles } from '@/providers/theme-provider';
 
 type TabScreenProps = PropsWithChildren<{
   title: string;
@@ -13,6 +14,7 @@ type TabScreenProps = PropsWithChildren<{
 
 /** Root layout for a tab: large title + content. Native tabs have no header of their own. */
 export function TabScreen({ title, action, children }: TabScreenProps) {
+  const styles = useStyles();
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       <View style={styles.header}>
@@ -26,7 +28,7 @@ export function TabScreen({ title, action, children }: TabScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   container: { flex: 1, backgroundColor: colors.background },
   header: {
     flexDirection: 'row',
@@ -37,4 +39,4 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.md,
   },
   body: { flex: 1 },
-});
+}));

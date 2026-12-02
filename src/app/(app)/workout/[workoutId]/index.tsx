@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { HeaderButton } from '@/components/ui/header-button';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
 import { Text } from '@/components/ui/text';
-import { colors, spacing } from '@/constants/theme';
+import { spacing } from '@/constants/theme';
 import {
   useDeleteWorkout,
   useRemoveWorkoutExercise,
@@ -22,6 +22,7 @@ import {
 import { exerciseSetup } from '@/data/exercises';
 import { confirm } from '@/lib/confirm';
 import { parseRepRange } from '@/lib/format';
+import { useTheme } from '@/providers/theme-provider';
 
 const toConfig = (item: WorkoutExerciseItem): ExerciseConfig => ({
   sets: item.target_sets ?? 3,
@@ -165,6 +166,7 @@ export default function WorkoutScreen() {
 
 /** Grip that starts dragging its row as soon as it's pressed. */
 function DragHandle() {
+  const { colors } = useTheme();
   const drag = useReorderableDrag();
   return (
     <Pressable accessibilityLabel="Arrastrar para reordenar" onPressIn={drag} hitSlop={8} style={styles.handle}>

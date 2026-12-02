@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 
 import { MoodIcon } from '@/components/mood-picker';
 import { PhaseStats } from '@/components/phase-stats';
@@ -8,10 +8,11 @@ import { ListItem } from '@/components/ui/list-item';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
 import { TabScreen } from '@/components/ui/tab-screen';
 import { Text } from '@/components/ui/text';
-import { colors, radius, spacing } from '@/constants/theme';
+import { radius, spacing } from '@/constants/theme';
 import { useCycleDays } from '@/data/cycle';
 import { useLogs } from '@/data/logs';
 import { formatDate, formatDuration, pluralize } from '@/lib/format';
+import { makeStyles, useTheme } from '@/providers/theme-provider';
 
 /** Monday 00:00 of the current week, local time. */
 function startOfWeek(now: Date) {
@@ -23,6 +24,8 @@ function startOfWeek(now: Date) {
 
 /** Weekly stats, training by cycle phase and the history of logged sessions. */
 export default function ProgressScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const logs = useLogs();
   const cycleDays = useCycleDays();
 
@@ -97,6 +100,7 @@ export default function ProgressScreen() {
 
 /** Labelled summary number. */
 function Stat({ label, value }: { label: string; value: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.stat}>
       <Text variant="caption">{label}</Text>
@@ -105,10 +109,10 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   list: { flexGrow: 1, gap: spacing.sm, paddingHorizontal: spacing.xl, paddingBottom: spacing.xl },
   header: { gap: spacing.lg, paddingBottom: spacing.xs },
   stats: { flexDirection: 'row', gap: spacing.md },
   trailing: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   stat: { flex: 1, gap: spacing.xs, padding: spacing.lg, borderRadius: radius.md, backgroundColor: colors.surface },
-});
+}));

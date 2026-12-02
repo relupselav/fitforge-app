@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { TextInput, View, type TextInputProps } from 'react-native';
 
 import { Text } from '@/components/ui/text';
-import { colors, fontSize, radius, spacing } from '@/constants/theme';
+import { fontSize, radius, spacing } from '@/constants/theme';
+import { makeStyles, useTheme } from '@/providers/theme-provider';
 
 export type TextFieldProps = TextInputProps & {
   label?: string;
@@ -11,6 +12,8 @@ export type TextFieldProps = TextInputProps & {
 
 /** Text input with an optional label and error message; the border highlights on focus and on error. */
 export function TextField({ label, error, style, onFocus, onBlur, ...rest }: TextFieldProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [focused, setFocused] = useState(false);
 
   return (
@@ -48,7 +51,7 @@ export function TextField({ label, error, style, onFocus, onBlur, ...rest }: Tex
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   wrapper: { gap: spacing.xs },
   input: {
     minHeight: 48,
@@ -59,4 +62,4 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: fontSize.body,
   },
-});
+}));

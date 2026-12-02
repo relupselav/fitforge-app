@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react';
 import { Pressable } from 'react-native';
 
 import { Text } from '@/components/ui/text';
-import { colors } from '@/constants/theme';
+import { useTheme } from '@/providers/theme-provider';
 
 type HeaderButtonProps = {
   accessibilityLabel: string;
@@ -16,6 +16,7 @@ type HeaderButtonProps = {
 
 /** Icon or text button sized for a navigation header. */
 export function HeaderButton({ accessibilityLabel, onPress, icon, title, disabled }: HeaderButtonProps) {
+  const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
