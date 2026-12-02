@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Text } from '@/components/ui/text';
@@ -13,10 +13,12 @@ type StepperProps = {
   min?: number;
   max?: number;
   suffix?: string;
+  /** Extra control inside the row, after the + button (e.g. a unit toggle); size it like the buttons. */
+  accessory?: ReactNode;
 };
 
 /** Numeric input with − / + buttons. The number itself is also directly editable. */
-export function Stepper({ label, value, onChange, step = 1, min = 0, max = 9999, suffix }: StepperProps) {
+export function Stepper({ label, value, onChange, step = 1, min = 0, max = 9999, suffix, accessory }: StepperProps) {
   // Raw text while typing, so in-between input like "20," or "2." stays on screen.
   const [draft, setDraft] = useState<string | null>(null);
   const clamp = (n: number) => Math.min(max, Math.max(min, n));
@@ -71,6 +73,7 @@ export function Stepper({ label, value, onChange, step = 1, min = 0, max = 9999,
             onChange(clamp(round(value + step)));
           }}
         />
+        {accessory}
       </View>
     </View>
   );
@@ -109,6 +112,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radius.sm,
     padding: spacing.xs,
+    gap: spacing.xs,
   },
   button: {
     width: 40,

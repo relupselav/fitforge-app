@@ -6,6 +6,7 @@ import { ListItem } from '@/components/ui/list-item';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
 import { TabScreen } from '@/components/ui/tab-screen';
 import { Text } from '@/components/ui/text';
+import { moodOf } from '@/constants/moods';
 import { colors, radius, spacing } from '@/constants/theme';
 import { useCycleDays } from '@/data/cycle';
 import { useLogs } from '@/data/logs';
@@ -71,7 +72,7 @@ export default function ProgressScreen() {
         }
         renderItem={({ item }) => (
           <ListItem
-            title={item.workout?.name ?? 'Rutina eliminada'}
+            title={[item.workout?.name ?? 'Rutina eliminada', moodOf(item.mood)?.emoji].filter(Boolean).join(' ')}
             subtitle={[
               formatDate(item.date),
               pluralize(item.setCount, 'serie', 'series'),

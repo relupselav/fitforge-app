@@ -17,9 +17,6 @@ export type PerformedSet = {
   plannedPosition: number;
 };
 
-/** A comment written on one exercise during a session, saved with it. */
-export type ExerciseComment = { exerciseId: string; comment: string };
-
 /**
  * Latest logged sessions with their set count, total volume (reps × weight, converted to kg)
  * and their sets, which the by-phase stats group by exercise.
@@ -31,7 +28,7 @@ export function useLogs() {
       const { data, error } = await supabase
         .from('workout_logs')
         .select(
-          'id, date, created_at, duration_seconds, workout:workouts(name), sets(reps, weight, weight_unit, exercise:exercises(id, name, equipment, variant))',
+          'id, date, created_at, duration_seconds, mood, notes, workout:workouts(name), sets(reps, weight, weight_unit, exercise:exercises(id, name, equipment, variant))',
         )
         .order('created_at', { ascending: false })
         .limit(100);
@@ -46,7 +43,7 @@ export function useLogs() {
   });
 }
 
-/** One logged session with its sets in the order they were done, and the comments written on its exercises. */
+/** One logged session with its mood and comment, and its sets in the order they were done. */
 export function useLog(logId: string) {
   return useQuery({
     queryKey: queryKeys.log(logId),
@@ -54,7 +51,7 @@ export function useLog(logId: string) {
       const { data, error } = await supabase
         .from('workout_logs')
         .select(
-          'id, date, created_at, duration_seconds, workout:workouts(name), exercise_comments(comment, exercise:exercises(id, name, equipment, variant)), sets(id, set_number, reps, weight, weight_unit, performed_order, planned_position, created_at, exercise:exercises(id, name, equipment, variant))',
+          'id, date, created_at, duration_seconds, mood, notes, workout:workouts(name), sets(id, set_number, reps, weight, weight_unit, performed_order, planned_position, created_at, exercise:exercises(id, name, equipment, variant))',
         )
         .eq('id', logId)
         // Sessions logged before the order was recorded have no performed_order; they fall back to created_at.
@@ -95,19 +92,11 @@ export function useLastWeights(exerciseIds: string[]) {
   });
 }
 
-/**
- * Saves a finished session through the `log_workout` RPC: its sets in the order they were done
- * and the comments written on its exercises (blank ones are skipped by the database).
- */
+/** Saves a finished session and its sets, in the order they were done, through the `log_workout` RPC. */
 export function useLogWorkout() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: {
-      workoutId: string;
-      durationSeconds: number;
-      sets: PerformedSet[];
-      comments: ExerciseComment[];
-    }) => {
+    mutationFn: async (input: { workoutId: string; durationSeconds: number; sets: PerformedSet[] }) => {
       const { data, error } = await supabase.rpc('log_workout', {
         p_workout_id: input.workoutId,
         p_duration_seconds: input.durationSeconds,
@@ -120,7 +109,6 @@ export function useLogWorkout() {
           weight_unit: s.weightUnit,
           planned_position: s.plannedPosition,
         })),
-        p_comments: input.comments.map((c) => ({ exercise_id: c.exerciseId, comment: c.comment })),
       });
       if (error) throw error;
       return data;
@@ -128,6 +116,24 @@ export function useLogWorkout() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.logs });
       queryClient.invalidateQueries({ queryKey: queryKeys.lastWeights });
+    },
+  });
+}
+
+/** Saves how a finished session felt (1-5, or null) and its optional comment, from the summary. */
+export function useRateLog() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { logId: string; mood: number | null; notes: string }) => {
+      const { error } = await supabase
+        .from('workout_logs')
+        .update({ mood: input.mood, notes: input.notes.trim() || null })
+        .eq('id', input.logId);
+      if (error) throw error;
+    },
+    onSuccess: (_data, { logId }) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.logs });
+      queryClient.invalidateQueries({ queryKey: queryKeys.log(logId) });
     },
   });
 }

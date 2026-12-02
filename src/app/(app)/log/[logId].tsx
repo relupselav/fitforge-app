@@ -3,13 +3,14 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { ErrorState, LoadingState } from '@/components/ui/states';
 import { Text } from '@/components/ui/text';
+import { moodOf } from '@/constants/moods';
 import { colors, radius, spacing } from '@/constants/theme';
 import { exerciseSetup } from '@/data/exercises';
 import { useLog } from '@/data/logs';
 import { formatDate, formatDuration, formatExerciseOrder, formatWeight } from '@/lib/format';
 import { toWeightUnit } from '@/lib/weight';
 
-/** A logged session: its date, duration, the order the exercises were done in, their sets and comments. */
+/** A logged session: its date, duration, how it felt, the order the exercises were done in, and their sets. */
 export default function LogScreen() {
   const { logId } = useLocalSearchParams<{ logId: string }>();
   const log = useLog(logId);
@@ -25,7 +26,6 @@ export default function LogScreen() {
       setup: string | null;
       plannedPosition: number | null;
       sets: typeof log.data.sets;
-      comment: string | null;
     }
   >();
   for (const set of log.data.sets) {
@@ -35,23 +35,11 @@ export default function LogScreen() {
       setup: set.exercise ? exerciseSetup(set.exercise) : null,
       plannedPosition: set.planned_position,
       sets: [],
-      comment: null,
     };
     group.sets.push(set);
     groups.set(key, group);
   }
-  // Comments go under their exercise; one on an exercise with no sets gets its own card.
-  for (const { comment, exercise } of log.data.exercise_comments) {
-    const key = exercise.id;
-    const group = groups.get(key) ?? {
-      name: exercise.name,
-      setup: exerciseSetup(exercise),
-      plannedPosition: null,
-      sets: [],
-      comment: null,
-    };
-    groups.set(key, { ...group, comment });
-  }
+  const mood = moodOf(log.data.mood);
   const order = formatExerciseOrder(log.data.sets.map((s) => s.planned_position));
 
   return (
@@ -63,6 +51,20 @@ export default function LogScreen() {
             .filter(Boolean)
             .join(' · ')}
         </Text>
+        {mood || log.data.notes ? (
+          <View style={styles.card}>
+            {mood ? (
+              <Text variant="body">
+                {mood.emoji} {mood.label}
+              </Text>
+            ) : null}
+            {log.data.notes ? (
+              <Text variant="label" color="textMuted" style={styles.comment}>
+                “{log.data.notes}”
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
         {order ? (
           <Text variant="body" color="textMuted">
             Orden: {order}
@@ -82,11 +84,6 @@ export default function LogScreen() {
                 {formatWeight(set.weight, toWeightUnit(set.weight_unit))}
               </Text>
             ))}
-            {group.comment ? (
-              <Text variant="label" style={styles.comment}>
-                “{group.comment}”
-              </Text>
-            ) : null}
           </View>
         ))}
       </ScrollView>
@@ -98,5 +95,5 @@ const styles = StyleSheet.create({
   content: { gap: spacing.md, padding: spacing.xl },
   card: { gap: spacing.xs, padding: spacing.lg, borderRadius: radius.md, backgroundColor: colors.surface },
   name: { fontWeight: '600', marginBottom: spacing.xs },
-  comment: { marginTop: spacing.xs, fontStyle: 'italic' },
+  comment: { fontStyle: 'italic' },
 });

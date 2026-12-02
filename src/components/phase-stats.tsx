@@ -19,7 +19,7 @@ const average = (values: number[]) => (values.length ? values.reduce((sum, v) =>
 const oneDecimal = (value: number | null) => (value === null ? '—' : String(Math.round(value * 10) / 10));
 
 /**
- * Training by cycle phase: sessions, sets per session and logged energy in each phase,
+ * Training by cycle phase: sessions, sets per session, how sessions felt and logged energy in each phase,
  * plus the average top weight on the most-trained exercises. Each session's phase is
  * estimated from the period days marked in the calendar.
  */
@@ -107,6 +107,19 @@ export function PhaseStats({ logs, cycleDays }: { logs: Log[]; cycleDays: CycleD
       <StatRow
         label="Series por entreno"
         values={PHASES.map((p) => oneDecimal(average(byPhase.get(p.key)!.map((log) => log.setCount))))}
+      />
+      <StatRow
+        label="Sensación (1-5)"
+        values={PHASES.map((p) =>
+          oneDecimal(
+            average(
+              byPhase
+                .get(p.key)!
+                .map((log) => log.mood)
+                .filter((mood): mood is number => mood !== null),
+            ),
+          ),
+        )}
       />
       <StatRow label="Energía (1-5)" values={PHASES.map((p) => oneDecimal(average(energyByPhase.get(p.key)!)))} />
       {mainLifts.map((exercise) => (

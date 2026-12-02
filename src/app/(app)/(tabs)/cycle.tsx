@@ -8,6 +8,7 @@ import { ListItem } from '@/components/ui/list-item';
 import { ErrorState, LoadingState } from '@/components/ui/states';
 import { TabScreen } from '@/components/ui/tab-screen';
 import { Text } from '@/components/ui/text';
+import { moodOf } from '@/constants/moods';
 import { colors, radius, spacing } from '@/constants/theme';
 import { useCycleDays, useSaveCycleDay, type CycleDay } from '@/data/cycle';
 import { useLogs } from '@/data/logs';
@@ -276,7 +277,13 @@ function DayPanel({
 }: {
   day: CycleDay;
   model: CycleModel;
-  logs: { id: string; workout: { name: string } | null; setCount: number; duration_seconds: number | null }[];
+  logs: {
+    id: string;
+    workout: { name: string } | null;
+    setCount: number;
+    duration_seconds: number | null;
+    mood: number | null;
+  }[];
 }) {
   const saveDay = useSaveCycleDay();
   const info = phaseOn(model, day.date);
@@ -366,7 +373,7 @@ function DayPanel({
           {logs.map((log) => (
             <ListItem
               key={log.id}
-              title={log.workout?.name ?? 'Rutina eliminada'}
+              title={[log.workout?.name ?? 'Rutina eliminada', moodOf(log.mood)?.emoji].filter(Boolean).join(' ')}
               subtitle={[
                 pluralize(log.setCount, 'serie', 'series'),
                 log.duration_seconds ? formatDuration(log.duration_seconds) : null,

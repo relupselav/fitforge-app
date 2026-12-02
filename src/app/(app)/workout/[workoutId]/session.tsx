@@ -4,6 +4,7 @@ import { router, Stack, useLocalSearchParams, useNavigation, usePreventRemove } 
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { MoodPicker } from '@/components/mood-picker';
 import { RestTimer } from '@/components/rest-timer';
 import { Collapsible } from '@/components/ui/collapsible';
 import { BottomBar } from '@/components/ui/bottom-bar';
@@ -16,7 +17,7 @@ import { TextField } from '@/components/ui/text-field';
 import { Text } from '@/components/ui/text';
 import { colors, radius, spacing } from '@/constants/theme';
 import { exerciseSetup, useSaveExerciseNote } from '@/data/exercises';
-import { useLastWeights, useLogWorkout, type PerformedSet } from '@/data/logs';
+import { useLastWeights, useLogWorkout, useRateLog, type PerformedSet } from '@/data/logs';
 import { useWorkout, type WorkoutExerciseItem } from '@/data/workouts';
 import { confirm } from '@/lib/confirm';
 import {
@@ -34,7 +35,7 @@ const REST_SECONDS = 120;
 /** Called from event handlers only (reads the clock). */
 const restDeadline = () => Date.now() + REST_SECONDS * 1000;
 
-type Summary = { durationSeconds: number; setCount: number; volume: number; order: string | null };
+type Summary = { logId: string; durationSeconds: number; setCount: number; volume: number; order: string | null };
 
 /** A routine row whose exercise still exists (rows whose exercise was deleted can't be performed). */
 type SessionItem = WorkoutExerciseItem & { exercise: NonNullable<WorkoutExerciseItem['exercise']> };
@@ -64,8 +65,6 @@ export default function SessionScreen() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   const [performed, setPerformed] = useState<PerformedSet[]>([]);
   const [inputs, setInputs] = useState<Record<string, SetInput>>({});
-  /** Today's comment per exercise id, saved with the session. */
-  const [comments, setComments] = useState<Record<string, string>>({});
   const [restEndsAt, setRestEndsAt] = useState<number | null>(null);
   const [summary, setSummary] = useState<Summary | null>(null);
 
@@ -133,15 +132,11 @@ export default function SessionScreen() {
     }
     const durationSeconds = Math.round((Date.now() - startedAt) / 1000);
     logWorkout.mutate(
+      { workoutId, durationSeconds, sets: performed },
       {
-        workoutId,
-        durationSeconds,
-        sets: performed,
-        comments: Object.entries(comments).map(([exerciseId, comment]) => ({ exerciseId, comment })),
-      },
-      {
-        onSuccess: () =>
+        onSuccess: (logId) =>
           setSummary({
+            logId,
             durationSeconds,
             setCount: performed.length,
             volume: performed.reduce((sum, s) => sum + s.reps * toKg(s.weight, s.weightUnit), 0),
@@ -151,32 +146,7 @@ export default function SessionScreen() {
     );
   };
 
-  if (summary) {
-    return (
-      <View style={styles.flex}>
-        <Stack.Screen options={{ title: '', headerLeft: () => null, headerRight: () => null }} />
-        <View style={styles.summary}>
-          <Ionicons name="checkmark-circle" size={72} color={colors.accent} />
-          <Text variant="title" style={styles.center}>
-            ¡Rutina completada!
-          </Text>
-          <View style={styles.stats}>
-            <Stat label="Duración" value={formatDuration(summary.durationSeconds)} />
-            <Stat label="Series" value={String(summary.setCount)} />
-            <Stat label="Volumen" value={`${Math.round(summary.volume)} kg`} />
-          </View>
-          {summary.order ? (
-            <Text variant="body" color="textMuted">
-              Orden: {summary.order}
-            </Text>
-          ) : null}
-        </View>
-        <BottomBar>
-          <Button title="Listo" onPress={() => router.back()} />
-        </BottomBar>
-      </View>
-    );
-  }
+  if (summary) return <SessionSummary summary={summary} />;
 
   return (
     <View style={styles.flex}>
@@ -235,8 +205,6 @@ export default function SessionScreen() {
             onInputChange={(patch) => setInputs((all) => ({ ...all, [item.id]: { ...inputFor(item), ...patch } }))}
             onComplete={() => completeSet(i)}
             onUndo={() => undoLastSet(item)}
-            comment={comments[item.exercise.id] ?? ''}
-            onCommentChange={(comment) => setComments((all) => ({ ...all, [item.exercise.id]: comment }))}
           />
         ))}
 
@@ -259,7 +227,7 @@ export default function SessionScreen() {
 /**
  * One exercise of the session: a card like the routine list, showing sets done and the
  * target. The arrow expands it to the reps and weight inputs, logged sets, the button that
- * completes the next set, the permanent setup note and today's comment.
+ * completes the next set and the exercise's note.
  */
 function ExerciseCard({
   item,
@@ -270,8 +238,6 @@ function ExerciseCard({
   onInputChange,
   onComplete,
   onUndo,
-  comment,
-  onCommentChange,
 }: {
   item: SessionItem;
   open: boolean;
@@ -281,8 +247,6 @@ function ExerciseCard({
   onInputChange: (patch: Partial<SetInput>) => void;
   onComplete: () => void;
   onUndo: () => void;
-  comment: string;
-  onCommentChange: (comment: string) => void;
 }) {
   const target = targetSets(item);
   const done = sets.length >= target;
@@ -314,24 +278,23 @@ function ExerciseCard({
         <View style={styles.cardBody}>
           <View style={styles.inputs}>
             <Stepper label="Reps" value={input.reps} min={0} max={100} onChange={(reps) => onInputChange({ reps })} />
-            <View style={styles.weightInput}>
-              <Stepper
-                label="Peso"
-                suffix={input.unit}
-                value={input.weight}
-                step={WEIGHT_STEP[input.unit]}
-                min={0}
-                max={1000}
-                onChange={(weight) => onInputChange({ weight })}
-              />
-              <UnitToggle
-                unit={input.unit}
-                onToggle={() => {
-                  const unit = otherWeightUnit(input.unit);
-                  onInputChange({ unit, weight: convertWeight(input.weight, input.unit, unit) });
-                }}
-              />
-            </View>
+            <Stepper
+              label="Peso"
+              value={input.weight}
+              step={WEIGHT_STEP[input.unit]}
+              min={0}
+              max={1000}
+              onChange={(weight) => onInputChange({ weight })}
+              accessory={
+                <UnitToggle
+                  unit={input.unit}
+                  onToggle={() => {
+                    const unit = otherWeightUnit(input.unit);
+                    onInputChange({ unit, weight: convertWeight(input.weight, input.unit, unit) });
+                  }}
+                />
+              }
+            />
           </View>
 
           {sets.length ? (
@@ -354,13 +317,6 @@ function ExerciseCard({
             />
           </View>
 
-          <TextField
-            label="Comentario de hoy"
-            placeholder="Cómo te fue, energía, molestias… (opcional)"
-            value={comment}
-            onChangeText={onCommentChange}
-            multiline
-          />
           <SetupNote exerciseId={item.exercise.id} note={item.exercise.note} />
         </View>
       </Collapsible>
@@ -379,8 +335,70 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 /**
- * The exercise's permanent note (seat height, polea A/B, grip…): shown every session,
- * editable in place. Saved as soon as it's confirmed, independent of the session.
+ * After saving: duration, sets, volume and order, then a face for how it felt and an optional
+ * comment. Both are optional; "Listo" saves them on the session (if any) and closes.
+ */
+function SessionSummary({ summary }: { summary: Summary }) {
+  const rateLog = useRateLog();
+  const [mood, setMood] = useState<number | null>(null);
+  const [notes, setNotes] = useState('');
+
+  const done = () => {
+    if (mood === null && !notes.trim()) {
+      router.back();
+      return;
+    }
+    rateLog.mutate({ logId: summary.logId, mood, notes }, { onSuccess: () => router.back() });
+  };
+
+  return (
+    <View style={styles.flex}>
+      <Stack.Screen options={{ title: '', headerLeft: () => null, headerRight: () => null }} />
+      <ScrollView contentContainerStyle={styles.summary} keyboardShouldPersistTaps="handled">
+        <Ionicons name="checkmark-circle" size={72} color={colors.accent} />
+        <Text variant="title" style={styles.center}>
+          ¡Rutina completada!
+        </Text>
+        <View style={styles.stats}>
+          <Stat label="Duración" value={formatDuration(summary.durationSeconds)} />
+          <Stat label="Series" value={String(summary.setCount)} />
+          <Stat label="Volumen" value={`${Math.round(summary.volume)} kg`} />
+        </View>
+        {summary.order ? (
+          <Text variant="body" color="textMuted">
+            Orden: {summary.order}
+          </Text>
+        ) : null}
+
+        <View style={styles.feedback}>
+          <Text variant="heading" style={styles.center}>
+            ¿Cómo te sentiste?
+          </Text>
+          <MoodPicker value={mood} onChange={setMood} />
+          <TextField
+            placeholder="Comentario (opcional)"
+            accessibilityLabel="Comentario sobre el entreno"
+            value={notes}
+            onChangeText={setNotes}
+            multiline
+          />
+          {rateLog.isError ? (
+            <Text variant="label" color="danger">
+              No se pudo guardar: {rateLog.error.message}
+            </Text>
+          ) : null}
+        </View>
+      </ScrollView>
+      <BottomBar>
+        <Button title="Listo" onPress={done} loading={rateLog.isPending} />
+      </BottomBar>
+    </View>
+  );
+}
+
+/**
+ * The exercise's note (seat height, polea A/B, grip…): shown every session, editable in place.
+ * Saved as soon as it's confirmed, independent of the session.
  */
 function SetupNote({ exerciseId, note }: { exerciseId: string; note: string | null }) {
   const saveNote = useSaveExerciseNote(exerciseId);
@@ -390,7 +408,7 @@ function SetupNote({ exerciseId, note }: { exerciseId: string; note: string | nu
     return (
       <View style={styles.note}>
         <TextField
-          label="Nota fija del ejercicio"
+          label="Nota del ejercicio"
           placeholder="Altura del asiento, polea, agarre…"
           value={draft}
           onChangeText={setDraft}
@@ -419,12 +437,12 @@ function SetupNote({ exerciseId, note }: { exerciseId: string; note: string | nu
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={note ? `Nota fija: ${note}. Editar` : 'Añadir nota fija'}
+      accessibilityLabel={note ? `Nota: ${note}. Editar` : 'Añadir nota'}
       onPress={() => setDraft(note ?? '')}
       style={({ pressed }) => [styles.noteRow, pressed && { opacity: 0.6 }]}>
       <Ionicons name="bookmark-outline" size={16} color={colors.highlight} />
       <Text variant="label" color={note ? 'text' : 'textMuted'} style={styles.flex}>
-        {note ?? 'Añadir nota fija (asiento, polea, agarre…)'}
+        {note ?? 'Añadir nota'}
       </Text>
       <Ionicons name="create-outline" size={16} color={colors.textMuted} />
     </Pressable>
@@ -451,7 +469,7 @@ function Elapsed({ startedAt }: { startedAt: number }) {
   );
 }
 
-/** Single kg ⇄ lb button beside the weight; shows the current unit, tapping converts to the other. */
+/** kg ⇄ lb button inside the weight stepper, sized like its − / + buttons; tapping converts the weight. */
 function UnitToggle({ unit, onToggle }: { unit: WeightUnit; onToggle: () => void }) {
   return (
     <Pressable
@@ -459,7 +477,6 @@ function UnitToggle({ unit, onToggle }: { unit: WeightUnit; onToggle: () => void
       accessibilityLabel={`Unidad: ${unit}. Cambiar a ${otherWeightUnit(unit)}`}
       onPress={onToggle}
       style={({ pressed }) => [styles.unitToggle, pressed && { opacity: 0.6 }]}>
-      <Ionicons name="swap-horizontal" size={16} color={colors.highlight} />
       <Text variant="label" color="highlight" style={styles.unitToggleText}>
         {unit}
       </Text>
@@ -531,16 +548,14 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: colors.surface,
   },
-  inputs: { flexDirection: 'row', gap: spacing.md },
-  // Wider than reps: it holds the stepper plus the unit toggle.
-  weightInput: { flex: 1.5, flexDirection: 'row', alignItems: 'flex-end', gap: spacing.xs },
+  // Stacked: side by side, the two steppers don't fit on a phone.
+  inputs: { gap: spacing.md },
+  // Same size and shape as the stepper's − / + buttons, outlined in purple.
   unitToggle: {
-    // Matches the stepper row: 40 px buttons + its 4 px padding on each side.
-    height: 48,
-    paddingHorizontal: spacing.sm,
-    flexDirection: 'row',
+    width: 40,
+    height: 40,
     alignItems: 'center',
-    gap: 2,
+    justifyContent: 'center',
     borderRadius: radius.sm,
     borderWidth: 1,
     borderColor: colors.highlight,
@@ -560,5 +575,6 @@ const styles = StyleSheet.create({
   cardActions: { flexDirection: 'row', gap: spacing.md },
   undo: { flex: 1 },
   complete: { flex: 2 },
-  summary: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.xl, padding: spacing.xl },
+  summary: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.xl, padding: spacing.xl },
+  feedback: { alignSelf: 'stretch', gap: spacing.md },
 });
