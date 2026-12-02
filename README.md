@@ -1,89 +1,152 @@
 # Fitforge
 
-Minimal workout tracker: build training plans, run workouts set by set with a rest timer, and review your history.
+A minimal, dark workout tracker for iOS, Android and the web, in Spanish. Build your routines, train them
+set by set with a rest timer, and see how your training relates to your menstrual cycle.
 
-Expo SDK 58 · Expo Router · Supabase · TanStack Query · TypeScript
+Most trackers treat every week the same. Strength, energy and how a session feels change across the cycle,
+so Fitforge puts your workouts and your cycle in one place. That lets you spot your own patterns instead of
+guessing.
 
-## Setup
+## Features
 
-1. Install dependencies
+- **Routines first.** Create a routine by naming it and picking exercises. Set target sets and rep ranges,
+  and drag exercises to reorder them. Plans are optional: group routines into a plan, and a routine can
+  belong to several plans.
+- **Live sessions.**
+  - Each exercise is a card that expands to log reps and weight, with a progress bar per exercise at the
+    top, a total timer and a 2-minute rest timer.
+  - Do exercises in any order; the order you followed is saved.
+  - Log weights in **kg or lb** with one tap; the value is converted.
+- **Exercise catalogue.** Around 100 gym exercises with Spanish gym names. Equipment (barra, mancuernas,
+  polea…) and variant (agarre supino, unilateral, sentado…) are separate fields, so names stay short. You
+  can add your own exercises, and attach a note to any exercise (seat height, cable station, grip) that
+  shows every time you train it.
+- **Session summary.** Duration, sets and total volume. Rate how it felt with a face (😣 to 😄) and leave an
+  optional comment.
+- **Cycle calendar.**
+  - Mark your period days, and log energy (1–5) and symptoms for any day.
+  - Days are colored by estimated phase (menstrual, follicular, ovulation, luteal), the next period is
+    predicted, and training days are marked.
+- **Progress by phase.** Sessions, sets per session, how sessions felt, energy, and your top weights on
+  your most-trained exercises, compared across cycle phases. Plus your weekly stats and full session
+  history.
 
-   ```bash
-   npm install
-   ```
+Cycle phases are **estimates** based on the periods you mark: the average of your recent cycles, with
+ovulation placed 14 days before the next period. They are for spotting patterns, not medical advice.
 
-2. Create `.env` from the template and fill it in (Supabase dashboard → Project Settings → API Keys → `anon` public key):
+## Privacy
 
-   ```bash
-   cp .env.example .env
-   ```
+All data lives in your own Supabase project. Every table uses row-level security, so each signed-in user
+can read and change only their own routines, sessions and cycle data.
 
-3. Apply the database migrations in `supabase/migrations/` with the Supabase CLI on a linked project:
+## Tech stack
 
-   ```bash
-   supabase db push
-   ```
+[Expo](https://expo.dev) SDK 58 · Expo Router · React Native · [Supabase](https://supabase.com) (Postgres, Auth) ·
+TanStack Query · TypeScript
 
-   On a project whose tables were created before migrations were tracked, mark the baseline as applied first: `supabase migration repair --status applied 20261124220000`.
+## Getting started
 
-4. Start the app
+### Prerequisites
 
-   ```bash
-   npm start      # then press a (Android), i (iOS) or w (web), or scan the QR code with Expo Go
-   ```
+- Node.js 20 or later
+- A free [Supabase](https://supabase.com) project
+- The [Supabase CLI](https://supabase.com/docs/guides/cli), to set up the database
+- To run on a phone: the [Expo Go](https://expo.dev/go) app
+
+### 1. Install
+
+```bash
+git clone https://github.com/relupselav/fitforge-app.git
+cd fitforge-app
+npm install
+```
+
+### 2. Connect Supabase
+
+Copy the environment template:
+
+```bash
+cp .env.example .env
+```
+
+Fill in `.env` with your project's URL and `anon` public key, from the Supabase dashboard under
+**Project Settings → API**:
+
+```
+EXPO_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+```
+
+### 3. Create the database
+
+Link your project and apply the migrations in `supabase/migrations/`. They create the tables, the security
+policies and the exercise catalogue:
+
+```bash
+supabase link --project-ref your-project-ref
+supabase db push
+```
+
+### 4. Run
+
+```bash
+npm start
+```
+
+Then press `i` (iOS simulator), `a` (Android emulator) or `w` (web), or scan the QR code with Expo Go.
+
+## Deploying the web version
+
+The repository includes a `vercel.json`, so importing it into [Vercel](https://vercel.com) builds the web app
+with `expo export -p web`. In the Vercel project, add `EXPO_PUBLIC_SUPABASE_URL` and
+`EXPO_PUBLIC_SUPABASE_ANON_KEY` as environment variables for Production. They are read at build time, so
+redeploy after changing them.
+
+On an iPhone, open the site in Safari and choose **Share → Add to Home Screen** to use it full screen, like
+an app.
 
 ## Scripts
 
-| Script                 | What it does                               |
-| ---------------------- | ------------------------------------------ |
-| `npm start`            | Dev server                                 |
-| `npm run lint`         | ESLint (`eslint-config-expo`)              |
-| `npm run typecheck`    | TypeScript, including typed routes         |
-| `npm run format`       | Prettier                                   |
-| `npm run doctor`       | `expo-doctor` dependency/config checks     |
+| Script                 | What it does                       |
+| ---------------------- | ---------------------------------- |
+| `npm start`            | Start the development server       |
+| `npm run web`          | Start directly in the browser      |
+| `npm run lint`         | ESLint                             |
+| `npm run typecheck`    | TypeScript, including typed routes |
+| `npm run format`       | Format with Prettier               |
+| `npm run format:check` | Check formatting                   |
+| `npm run doctor`       | Check Expo dependencies and config |
 
-Run `lint`, `typecheck` and `format:check` before committing.
-
-## Structure
+## Project structure
 
 ```
 src/
-  app/                      routes (Expo Router)
-    _layout.tsx             providers + auth guard (Stack.Protected)
-    (auth)/                 welcome, sign-in, sign-up
-    (app)/(tabs)/           Rutinas · Ciclo · Progreso · Perfil
-    (app)/plan/             new plan, plan detail, edit plan
-    (app)/workout/          new routine, routine detail, rename, add exercises, live session
-    (app)/exercise/         new personal exercise, personalize (note / edit / delete)
-    (app)/log/              logged session detail
-  components/               feature components (exercise picker, rest timer…)
-  components/ui/            design-system primitives (Text, Button, TextField, Stepper…)
-  constants/theme.ts        colors, spacing, radius, font sizes — the only place for style values
-  data/                     Supabase queries/mutations as TanStack Query hooks
-  lib/                      supabase client, generated DB types, formatting helpers
-  providers/                auth session context
-supabase/migrations/        SQL migrations (schema, RLS policies, RPCs)
+  app/                 screens and routes (Expo Router)
+    (auth)/            welcome, sign in, sign up
+    (app)/(tabs)/      Rutinas · Ciclo · Progreso · Perfil
+    (app)/workout/     routine detail, add exercises, live session
+    (app)/plan/        plans
+    (app)/exercise/    create and edit your own exercises
+    (app)/log/         a past session
+  components/          feature components and UI primitives (components/ui)
+  constants/           theme (colors, spacing, type), tabs, moods
+  data/                Supabase queries and mutations as TanStack Query hooks
+  lib/                 Supabase client, database types, cycle estimates, formatting
+supabase/
+  migrations/          schema, row-level security and database functions
+  scripts/             optional one-off SQL, such as importing a sample plan into an account
 ```
 
-## Data model
+## Contributing
 
-Routines (`workouts`) stand on their own: each has `workout_exercises` (template: target sets/reps) pointing
-at `exercises`: the shared catalogue (`user_id` null, read-only; named as in a Spanish-speaking gym; equipment and
-`variant` (grip, unilateral, body position) have their own columns, and name + equipment + variant is unique) plus each user's own exercises, which they can
-edit (from the routine screen) and delete (an exercise with logged sets can't be deleted). `exercise_notes` holds one
-permanent setup note per user and exercise, editable during a session; `exercise_comments` holds the comment written
-on an exercise in one session, saved with it. A `plan` optionally groups routines through `plan_workouts`, and a routine
-can belong to several plans; deleting a plan only ungroups them. A finished session is a `workout_logs` row with its performed `sets`.
-`cycle_days` holds what the user logs in the cycle calendar (period day, energy 1-5, symptoms), one row per day;
-phases and predictions are estimated in the app (`src/lib/cycle.ts`) and the Progreso tab compares training by phase. Every table has
-row-level security scoped to the signed-in user; multi-row writes go through the `create_workout`,
-`save_plan` and `log_workout` RPCs so they are atomic.
-
-One-off data imports that belong to a single account (not migrations) live in `supabase/scripts/`; run them
-in the Supabase SQL editor after `supabase db push`. `import-abc-plan.sql` creates the A → B → C plan.
-
-After changing the schema, regenerate the types:
+Issues and pull requests are welcome. Before opening a pull request, run:
 
 ```bash
-npx supabase gen types typescript --project-id vjosbfvulxlvcwzimwcy > src/lib/database.types.ts
+npm run lint && npm run typecheck && npm run format:check
+```
+
+If you change the database, add a new migration in `supabase/migrations/`, then regenerate the types:
+
+```bash
+npx supabase gen types typescript --project-id your-project-ref > src/lib/database.types.ts
 ```
