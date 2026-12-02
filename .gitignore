@@ -46,3 +46,6 @@ yarn-error.*
 
 # vercel
 .vercel
+
+# JetBrains IDE settings
+.idea/
