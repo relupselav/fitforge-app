@@ -9,4 +9,5 @@ export const queryKeys = {
   log: (logId: string) => ['logs', logId] as const,
   lastWeights: ['last-weights'] as const,
   profile: (userId: string) => ['profile', userId] as const,
+  cycleDays: ['cycle-days'] as const,
 };

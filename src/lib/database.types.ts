@@ -9,6 +9,75 @@ export type Database = {
   };
   public: {
     Tables: {
+      cycle_days: {
+        Row: {
+          user_id: string;
+          date: string;
+          period: boolean;
+          energy: number | null;
+          symptoms: string[];
+          updated_at: string;
+        };
+        Insert: {
+          user_id?: string;
+          date: string;
+          period?: boolean;
+          energy?: number | null;
+          symptoms?: string[];
+          updated_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          date?: string;
+          period?: boolean;
+          energy?: number | null;
+          symptoms?: string[];
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      exercise_comments: {
+        Row: {
+          id: string;
+          user_id: string;
+          workout_log_id: string;
+          exercise_id: string;
+          comment: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          workout_log_id: string;
+          exercise_id: string;
+          comment: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          workout_log_id?: string;
+          exercise_id?: string;
+          comment?: string;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'exercise_comments_workout_log_id_fkey';
+            columns: ['workout_log_id'];
+            isOneToOne: false;
+            referencedRelation: 'workout_logs';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'exercise_comments_exercise_id_fkey';
+            columns: ['exercise_id'];
+            isOneToOne: false;
+            referencedRelation: 'exercises';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       exercises: {
         Row: {
           id: string;
@@ -359,7 +428,7 @@ export type Database = {
         Returns: string;
       };
       log_workout: {
-        Args: { p_workout_id: string; p_duration_seconds: number; p_sets: Json };
+        Args: { p_workout_id: string; p_duration_seconds: number; p_sets: Json; p_comments?: Json };
         Returns: string;
       };
       reorder_workout_exercises: {

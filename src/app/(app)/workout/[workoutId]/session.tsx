@@ -12,9 +12,10 @@ import { HeaderButton } from '@/components/ui/header-button';
 import { ListItem } from '@/components/ui/list-item';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
 import { Stepper } from '@/components/ui/stepper';
+import { TextField } from '@/components/ui/text-field';
 import { Text } from '@/components/ui/text';
 import { colors, radius, spacing } from '@/constants/theme';
-import { exerciseSetup } from '@/data/exercises';
+import { exerciseSetup, useSaveExerciseNote } from '@/data/exercises';
 import { useLastWeights, useLogWorkout, type PerformedSet } from '@/data/logs';
 import { useWorkout, type WorkoutExerciseItem } from '@/data/workouts';
 import { confirm } from '@/lib/confirm';
@@ -63,6 +64,8 @@ export default function SessionScreen() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   const [performed, setPerformed] = useState<PerformedSet[]>([]);
   const [inputs, setInputs] = useState<Record<string, SetInput>>({});
+  /** Today's comment per exercise id, saved with the session. */
+  const [comments, setComments] = useState<Record<string, string>>({});
   const [restEndsAt, setRestEndsAt] = useState<number | null>(null);
   const [summary, setSummary] = useState<Summary | null>(null);
 
@@ -130,7 +133,12 @@ export default function SessionScreen() {
     }
     const durationSeconds = Math.round((Date.now() - startedAt) / 1000);
     logWorkout.mutate(
-      { workoutId, durationSeconds, sets: performed },
+      {
+        workoutId,
+        durationSeconds,
+        sets: performed,
+        comments: Object.entries(comments).map(([exerciseId, comment]) => ({ exerciseId, comment })),
+      },
       {
         onSuccess: () =>
           setSummary({
@@ -227,6 +235,8 @@ export default function SessionScreen() {
             onInputChange={(patch) => setInputs((all) => ({ ...all, [item.id]: { ...inputFor(item), ...patch } }))}
             onComplete={() => completeSet(i)}
             onUndo={() => undoLastSet(item)}
+            comment={comments[item.exercise.id] ?? ''}
+            onCommentChange={(comment) => setComments((all) => ({ ...all, [item.exercise.id]: comment }))}
           />
         ))}
 
@@ -248,8 +258,8 @@ export default function SessionScreen() {
 
 /**
  * One exercise of the session: a card like the routine list, showing sets done and the
- * target. The arrow expands it to the note, reps and weight inputs, logged sets and the
- * button that completes the next set.
+ * target. The arrow expands it to the reps and weight inputs, logged sets, the button that
+ * completes the next set, the permanent setup note and today's comment.
  */
 function ExerciseCard({
   item,
@@ -260,6 +270,8 @@ function ExerciseCard({
   onInputChange,
   onComplete,
   onUndo,
+  comment,
+  onCommentChange,
 }: {
   item: SessionItem;
   open: boolean;
@@ -269,6 +281,8 @@ function ExerciseCard({
   onInputChange: (patch: Partial<SetInput>) => void;
   onComplete: () => void;
   onUndo: () => void;
+  comment: string;
+  onCommentChange: (comment: string) => void;
 }) {
   const target = targetSets(item);
   const done = sets.length >= target;
@@ -298,8 +312,6 @@ function ExerciseCard({
       }>
       <Collapsible expanded={open}>
         <View style={styles.cardBody}>
-          {item.exercise.note ? <Text variant="label">Nota: {item.exercise.note}</Text> : null}
-
           <View style={styles.inputs}>
             <Stepper label="Reps" value={input.reps} min={0} max={100} onChange={(reps) => onInputChange({ reps })} />
             <View style={styles.weightInput}>
@@ -341,6 +353,15 @@ function ExerciseCard({
               style={styles.complete}
             />
           </View>
+
+          <TextField
+            label="Comentario de hoy"
+            placeholder="Cómo te fue, energía, molestias… (opcional)"
+            value={comment}
+            onChangeText={onCommentChange}
+            multiline
+          />
+          <SetupNote exerciseId={item.exercise.id} note={item.exercise.note} />
         </View>
       </Collapsible>
     </ListItem>
@@ -354,6 +375,59 @@ function Stat({ label, value }: { label: string; value: string }) {
       <Text variant="caption">{label}</Text>
       <Text variant="heading">{value}</Text>
     </View>
+  );
+}
+
+/**
+ * The exercise's permanent note (seat height, polea A/B, grip…): shown every session,
+ * editable in place. Saved as soon as it's confirmed, independent of the session.
+ */
+function SetupNote({ exerciseId, note }: { exerciseId: string; note: string | null }) {
+  const saveNote = useSaveExerciseNote(exerciseId);
+  const [draft, setDraft] = useState<string | null>(null);
+
+  if (draft !== null) {
+    return (
+      <View style={styles.note}>
+        <TextField
+          label="Nota fija del ejercicio"
+          placeholder="Altura del asiento, polea, agarre…"
+          value={draft}
+          onChangeText={setDraft}
+          autoFocus
+          multiline
+        />
+        {saveNote.isError ? (
+          <Text variant="label" color="danger">
+            No se pudo guardar: {saveNote.error.message}
+          </Text>
+        ) : null}
+        <View style={styles.cardActions}>
+          <Button title="Cancelar" variant="ghost" onPress={() => setDraft(null)} style={styles.undo} />
+          <Button
+            title="Guardar nota"
+            variant="secondary"
+            loading={saveNote.isPending}
+            onPress={() => saveNote.mutate(draft, { onSuccess: () => setDraft(null) })}
+            style={styles.complete}
+          />
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={note ? `Nota fija: ${note}. Editar` : 'Añadir nota fija'}
+      onPress={() => setDraft(note ?? '')}
+      style={({ pressed }) => [styles.noteRow, pressed && { opacity: 0.6 }]}>
+      <Ionicons name="bookmark-outline" size={16} color={colors.highlight} />
+      <Text variant="label" color={note ? 'text' : 'textMuted'} style={styles.flex}>
+        {note ?? 'Añadir nota fija (asiento, polea, agarre…)'}
+      </Text>
+      <Ionicons name="create-outline" size={16} color={colors.textMuted} />
+    </Pressable>
   );
 }
 
@@ -474,6 +548,15 @@ const styles = StyleSheet.create({
   },
   unitToggleText: { fontWeight: '600' },
   logged: { gap: spacing.xs },
+  note: { gap: spacing.sm },
+  noteRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    padding: spacing.md,
+    borderRadius: radius.sm,
+    backgroundColor: colors.surfaceRaised,
+  },
   cardActions: { flexDirection: 'row', gap: spacing.md },
   undo: { flex: 1 },
   complete: { flex: 2 },

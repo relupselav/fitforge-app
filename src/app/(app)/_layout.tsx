@@ -17,7 +17,7 @@ export default function AppLayout() {
         options={{ title: 'Entrenando', presentation: 'fullScreenModal', gestureEnabled: false }}
       />
       <Stack.Screen name="exercise/new" options={{ title: 'Nuevo ejercicio', presentation: 'modal' }} />
-      <Stack.Screen name="exercise/[exerciseId]" options={{ title: 'Personalizar', presentation: 'modal' }} />
+      <Stack.Screen name="exercise/[exerciseId]" options={{ title: 'Editar ejercicio', presentation: 'modal' }} />
       <Stack.Screen name="log/[logId]" options={{ title: 'Detalle' }} />
     </Stack>
   );

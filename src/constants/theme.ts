@@ -21,6 +21,11 @@ export const colors = {
   accentText: '#0B0B0F',
   success: '#4ADE80',
   danger: '#F87171',
+  /** Cycle phases in the calendar and the by-phase stats. */
+  phaseMenstrual: '#F472B6',
+  phaseFollicular: '#4ADE80',
+  phaseOvulation: '#A78BFA',
+  phaseLuteal: '#FBBF24',
 } as const;
 
 export type ColorName = keyof typeof colors;

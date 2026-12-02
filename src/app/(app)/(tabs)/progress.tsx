@@ -1,11 +1,13 @@
 import { router } from 'expo-router';
 import { FlatList, StyleSheet, View } from 'react-native';
 
+import { PhaseStats } from '@/components/phase-stats';
 import { ListItem } from '@/components/ui/list-item';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
 import { TabScreen } from '@/components/ui/tab-screen';
 import { Text } from '@/components/ui/text';
 import { colors, radius, spacing } from '@/constants/theme';
+import { useCycleDays } from '@/data/cycle';
 import { useLogs } from '@/data/logs';
 import { formatDate, formatDuration, pluralize } from '@/lib/format';
 
@@ -17,9 +19,10 @@ function startOfWeek(now: Date) {
   return d;
 }
 
-/** Weekly stats and the history of logged sessions. */
+/** Weekly stats, training by cycle phase and the history of logged sessions. */
 export default function ProgressScreen() {
   const logs = useLogs();
+  const cycleDays = useCycleDays();
 
   if (logs.isPending) {
     return (
@@ -55,6 +58,7 @@ export default function ProgressScreen() {
                 <Stat label="Esta semana" value={pluralize(thisWeek.length, 'entreno', 'entrenos')} />
                 <Stat label="Volumen semanal" value={`${Math.round(weekVolume)} kg`} />
               </View>
+              {cycleDays.data ? <PhaseStats logs={logs.data} cycleDays={cycleDays.data} /> : null}
               <Text variant="heading">Historial</Text>
             </View>
           ) : undefined

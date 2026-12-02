@@ -122,6 +122,16 @@ export default function WorkoutScreen() {
                 onToggle={() => setDraft(editing ? null : { id: item.id, config: toConfig(item) })}
                 actions={
                   <>
+                    {/* The user's own exercises are edited here, now that there's no exercises tab. */}
+                    {item.exercise?.isCustom ? (
+                      <Button
+                        title="Editar ejercicio"
+                        variant="ghost"
+                        onPress={() =>
+                          router.push({ pathname: '/exercise/[exerciseId]', params: { exerciseId: item.exercise!.id } })
+                        }
+                      />
+                    ) : null}
                     <Button title="Quitar" variant="danger" onPress={() => handleRemove(item)} />
                     <Button
                       title="Guardar"

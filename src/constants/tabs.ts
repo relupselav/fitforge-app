@@ -11,7 +11,7 @@ type Tab = {
 /** Bottom tabs, shared by the native and web tab layouts. */
 export const tabs: Tab[] = [
   { name: 'index', label: 'Rutinas', icon: 'barbell' },
-  { name: 'exercises', label: 'Ejercicios', icon: 'search' },
+  { name: 'cycle', label: 'Ciclo', icon: 'calendar' },
   { name: 'progress', label: 'Progreso', icon: 'pulse' },
   { name: 'profile', label: 'Perfil', icon: 'person' },
 ];

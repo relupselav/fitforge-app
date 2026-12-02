@@ -9,7 +9,7 @@ import { useLog } from '@/data/logs';
 import { formatDate, formatDuration, formatExerciseOrder, formatWeight } from '@/lib/format';
 import { toWeightUnit } from '@/lib/weight';
 
-/** A logged session: its date, duration, the order the exercises were done in, and their sets. */
+/** A logged session: its date, duration, the order the exercises were done in, their sets and comments. */
 export default function LogScreen() {
   const { logId } = useLocalSearchParams<{ logId: string }>();
   const log = useLog(logId);
@@ -20,7 +20,13 @@ export default function LogScreen() {
   // Group sets by exercise, keeping the order they were done in.
   const groups = new Map<
     string,
-    { name: string; setup: string | null; plannedPosition: number | null; sets: typeof log.data.sets }
+    {
+      name: string;
+      setup: string | null;
+      plannedPosition: number | null;
+      sets: typeof log.data.sets;
+      comment: string | null;
+    }
   >();
   for (const set of log.data.sets) {
     const key = set.exercise?.id ?? 'unknown';
@@ -29,9 +35,22 @@ export default function LogScreen() {
       setup: set.exercise ? exerciseSetup(set.exercise) : null,
       plannedPosition: set.planned_position,
       sets: [],
+      comment: null,
     };
     group.sets.push(set);
     groups.set(key, group);
+  }
+  // Comments go under their exercise; one on an exercise with no sets gets its own card.
+  for (const { comment, exercise } of log.data.exercise_comments) {
+    const key = exercise.id;
+    const group = groups.get(key) ?? {
+      name: exercise.name,
+      setup: exerciseSetup(exercise),
+      plannedPosition: null,
+      sets: [],
+      comment: null,
+    };
+    groups.set(key, { ...group, comment });
   }
   const order = formatExerciseOrder(log.data.sets.map((s) => s.planned_position));
 
@@ -63,6 +82,11 @@ export default function LogScreen() {
                 {formatWeight(set.weight, toWeightUnit(set.weight_unit))}
               </Text>
             ))}
+            {group.comment ? (
+              <Text variant="label" style={styles.comment}>
+                “{group.comment}”
+              </Text>
+            ) : null}
           </View>
         ))}
       </ScrollView>
@@ -74,4 +98,5 @@ const styles = StyleSheet.create({
   content: { gap: spacing.md, padding: spacing.xl },
   card: { gap: spacing.xs, padding: spacing.lg, borderRadius: radius.md, backgroundColor: colors.surface },
   name: { fontWeight: '600', marginBottom: spacing.xs },
+  comment: { marginTop: spacing.xs, fontStyle: 'italic' },
 });

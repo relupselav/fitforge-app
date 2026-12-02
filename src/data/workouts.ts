@@ -49,7 +49,7 @@ export function useWorkout(workoutId: string) {
       const { data, error } = await supabase
         .from('workouts')
         .select(
-          'id, name, description, workout_exercises(id, target_sets, target_reps, position, exercise:exercises(id, name, equipment, variant, muscle_group, exercise_notes(note)))',
+          'id, name, description, workout_exercises(id, target_sets, target_reps, position, exercise:exercises(id, name, equipment, variant, muscle_group, user_id, exercise_notes(note)))',
         )
         .eq('id', workoutId)
         .order('position', { referencedTable: 'workout_exercises', ascending: true })
@@ -66,6 +66,7 @@ export function useWorkout(workoutId: string) {
             equipment: exercise.equipment,
             variant: exercise.variant,
             muscle_group: exercise.muscle_group,
+            isCustom: exercise.user_id !== null,
             note: exercise.exercise_notes[0]?.note ?? null,
           },
         })),

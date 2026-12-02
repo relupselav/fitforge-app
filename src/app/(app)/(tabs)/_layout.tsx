@@ -4,7 +4,7 @@ import { NativeTabs } from 'expo-router/native-tabs';
 import { colors } from '@/constants/theme';
 import { tabs } from '@/constants/tabs';
 
-/** Native bottom tabs (iOS and Android): plans, exercises, progress and profile. */
+/** Native bottom tabs (iOS and Android): routines, cycle, progress and profile. */
 export default function TabsLayout() {
   return (
     <NativeTabs

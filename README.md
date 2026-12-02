@@ -51,7 +51,7 @@ src/
   app/                      routes (Expo Router)
     _layout.tsx             providers + auth guard (Stack.Protected)
     (auth)/                 welcome, sign-in, sign-up
-    (app)/(tabs)/           Rutinas · Ejercicios · Progreso · Perfil
+    (app)/(tabs)/           Rutinas · Ciclo · Progreso · Perfil
     (app)/plan/             new plan, plan detail, edit plan
     (app)/workout/          new routine, routine detail, rename, add exercises, live session
     (app)/exercise/         new personal exercise, personalize (note / edit / delete)
@@ -70,9 +70,12 @@ supabase/migrations/        SQL migrations (schema, RLS policies, RPCs)
 Routines (`workouts`) stand on their own: each has `workout_exercises` (template: target sets/reps) pointing
 at `exercises`: the shared catalogue (`user_id` null, read-only; named as in a Spanish-speaking gym; equipment and
 `variant` (grip, unilateral, body position) have their own columns, and name + equipment + variant is unique) plus each user's own exercises, which they can
-edit and delete (an exercise with logged sets can't be deleted). `exercise_notes` holds one personal note per user
-and exercise, shown in routines and during a session. A `plan` optionally groups routines through `plan_workouts`, and a routine
-can belong to several plans; deleting a plan only ungroups them. A finished session is a `workout_logs` row with its performed `sets`. Every table has
+edit (from the routine screen) and delete (an exercise with logged sets can't be deleted). `exercise_notes` holds one
+permanent setup note per user and exercise, editable during a session; `exercise_comments` holds the comment written
+on an exercise in one session, saved with it. A `plan` optionally groups routines through `plan_workouts`, and a routine
+can belong to several plans; deleting a plan only ungroups them. A finished session is a `workout_logs` row with its performed `sets`.
+`cycle_days` holds what the user logs in the cycle calendar (period day, energy 1-5, symptoms), one row per day;
+phases and predictions are estimated in the app (`src/lib/cycle.ts`) and the Progreso tab compares training by phase. Every table has
 row-level security scoped to the signed-in user; multi-row writes go through the `create_workout`,
 `save_plan` and `log_workout` RPCs so they are atomic.
 
