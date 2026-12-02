@@ -199,7 +199,8 @@ function MonthArrow({
 
 /**
  * One day: a marked period day is filled pink, other days are tinted by phase (a predicted
- * period gets a dashed outline), a green dot marks a training day.
+ * period gets a dashed outline), a dot in the text color marks a training day: neutral, so it
+ * never matches a phase color in any palette.
  */
 function DayCell({
   date,
@@ -252,7 +253,7 @@ function DayCell({
           {Number(date.slice(8))}
         </Text>
       </View>
-      <View style={[styles.dot, trained && { backgroundColor: colors.accent }]} />
+      <View style={[styles.dot, trained && { backgroundColor: colors.text }]} />
     </Pressable>
   );
 }
@@ -270,7 +271,7 @@ function Legend() {
         </View>
       ))}
       <View style={styles.legendItem}>
-        <View style={[styles.dot, { backgroundColor: colors.accent }]} />
+        <View style={[styles.dot, { backgroundColor: colors.text }]} />
         <Text variant="caption">Entreno</Text>
       </View>
     </View>
