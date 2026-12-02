@@ -1,0 +1,7 @@
+# Vercel builds from source: local builds, secrets and database files stay local.
+node_modules
+dist
+.expo
+.env
+.env*.local
+supabase
