@@ -11,7 +11,7 @@ type MoodPickerProps = {
   onChange: (value: number | null) => void;
 };
 
-/** The three outline faces of the design; the chosen one turns purple. */
+/** Five outline faces, from very bad to great; the chosen one takes the highlight color. */
 export function MoodPicker({ value, onChange }: MoodPickerProps) {
   const { colors } = useTheme();
   return (
@@ -27,7 +27,7 @@ export function MoodPicker({ value, onChange }: MoodPickerProps) {
             hitSlop={8}
             onPress={() => onChange(selected ? null : mood.value)}
             style={({ pressed }) => pressed && { opacity: 0.6 }}>
-            <MaterialIcons name={mood.icon} size={52} color={selected ? colors.highlight : colors.text} />
+            <MaterialIcons name={mood.icon} size={44} color={selected ? colors.highlight : colors.text} />
           </Pressable>
         );
       })}
@@ -44,5 +44,5 @@ export function MoodIcon({ value, size = 20 }: { value: number | null | undefine
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', justifyContent: 'center', gap: spacing.xl },
+  row: { flexDirection: 'row', justifyContent: 'center', gap: spacing.md },
 });
