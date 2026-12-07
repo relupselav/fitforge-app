@@ -37,6 +37,7 @@ export function TextField({ label, error, style, onFocus, onBlur, ...rest }: Tex
         }}
         style={[
           styles.input,
+          rest.multiline && styles.multiline,
           { borderColor: error ? colors.danger : focused ? colors.highlight : colors.border },
           style,
         ]}
@@ -56,10 +57,17 @@ const useStyles = makeStyles((colors) => ({
   input: {
     minHeight: 48,
     paddingHorizontal: spacing.lg,
+    // Vertical padding keeps text off the top edge (multiline inputs aren't centered).
+    paddingVertical: spacing.md,
     borderWidth: 1,
     borderRadius: radius.sm,
     backgroundColor: colors.surface,
     color: colors.text,
     fontSize: fontSize.body,
+  },
+  /** Taller box for notes/descriptions; Android otherwise centers the text vertically. */
+  multiline: {
+    minHeight: 88,
+    textAlignVertical: 'top',
   },
 }));
