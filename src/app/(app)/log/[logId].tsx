@@ -8,7 +8,8 @@ import { moodOf } from '@/constants/moods';
 import { radius, spacing } from '@/constants/theme';
 import { exerciseSetup } from '@/data/exercises';
 import { useLog } from '@/data/logs';
-import { formatDate, formatDuration, formatExerciseOrder, formatWeight } from '@/lib/format';
+import { formatDate, formatDuration, formatExerciseOrder } from '@/lib/format';
+import { formatSet, toLoadType, type LoadType } from '@/lib/load';
 import { toWeightUnit } from '@/lib/weight';
 import { makeStyles } from '@/providers/theme-provider';
 
@@ -21,21 +22,26 @@ export default function LogScreen() {
   if (log.isPending) return <LoadingState />;
   if (log.isError) return <ErrorState error={log.error} onRetry={log.refetch} />;
 
-  // Group sets by exercise, keeping the order they were done in.
+  // Group sets by exercise, one-sided apart from two-sided, keeping the order they were done in.
   const groups = new Map<
     string,
     {
       name: string;
       setup: string | null;
+      loadType: LoadType;
       plannedPosition: number | null;
       sets: typeof log.data.sets;
     }
   >();
   for (const set of log.data.sets) {
-    const key = set.exercise?.id ?? 'unknown';
+    const key = `${set.exercise?.id ?? 'unknown'}:${set.unilateral}`;
     const group = groups.get(key) ?? {
       name: set.exercise?.name ?? 'Ejercicio eliminado',
-      setup: set.exercise ? exerciseSetup(set.exercise) : null,
+      setup:
+        [set.exercise ? exerciseSetup(set.exercise) : null, set.unilateral ? 'Unilateral' : null]
+          .filter(Boolean)
+          .join(' · ') || null,
+      loadType: toLoadType(set.exercise?.load_type),
       plannedPosition: set.planned_position,
       sets: [],
     };
@@ -84,8 +90,8 @@ export default function LogScreen() {
             {group.setup ? <Text variant="caption">{group.setup}</Text> : null}
             {group.sets.map((set) => (
               <Text key={set.id} variant="label" color="textMuted">
-                Serie {set.set_number} · {set.reps ?? 0} reps ×{' '}
-                {formatWeight(set.weight, toWeightUnit(set.weight_unit))}
+                Serie {set.set_number} ·{' '}
+                {formatSet(set.reps ?? 0, set.weight, toWeightUnit(set.weight_unit), group.loadType)}
               </Text>
             ))}
           </View>

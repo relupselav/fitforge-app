@@ -10,4 +10,5 @@ export const queryKeys = {
   lastWeights: ['last-weights'] as const,
   profile: (userId: string) => ['profile', userId] as const,
   cycleDays: ['cycle-days'] as const,
+  sessionDraft: ['session-draft'] as const,
 };

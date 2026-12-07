@@ -7,11 +7,20 @@ import type { useExerciseFilter } from '@/data/exercises';
 
 type ExerciseFiltersProps = Pick<
   ReturnType<typeof useExerciseFilter>,
-  'query' | 'setQuery' | 'group' | 'setGroup' | 'groups'
+  'query' | 'setQuery' | 'group' | 'setGroup' | 'groups' | 'equipment' | 'setEquipment' | 'equipments'
 >;
 
-/** Search box and muscle-group chips, driven by the state from `useExerciseFilter`. */
-export function ExerciseFilters({ query, setQuery, group, setGroup, groups }: ExerciseFiltersProps) {
+/** Search box, then a row of muscle-group chips and a row of equipment chips, driven by `useExerciseFilter`. */
+export function ExerciseFilters({
+  query,
+  setQuery,
+  group,
+  setGroup,
+  groups,
+  equipment,
+  setEquipment,
+  equipments,
+}: ExerciseFiltersProps) {
   return (
     <View style={styles.container}>
       <View style={styles.search}>
@@ -25,19 +34,44 @@ export function ExerciseFilters({ query, setQuery, group, setGroup, groups }: Ex
           returnKeyType="search"
         />
       </View>
-      {groups.length > 0 ? (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={styles.chips}>
-          <Chip label="Todos" selected={group === null} onPress={() => setGroup(null)} />
-          {groups.map((g) => (
-            <Chip key={g} label={g} selected={group === g} onPress={() => setGroup(group === g ? null : g)} />
-          ))}
-        </ScrollView>
-      ) : null}
+      <ChipRow allLabel="Todos" options={groups} value={group} onChange={setGroup} />
+      <ChipRow allLabel="Todo equipo" options={equipments} value={equipment} onChange={setEquipment} />
     </View>
+  );
+}
+
+/**
+ * Horizontally scrolling single-choice chips with an "all" chip first; tapping the selected
+ * chip clears it. Hidden when there is nothing to choose from.
+ */
+function ChipRow({
+  allLabel,
+  options,
+  value,
+  onChange,
+}: {
+  allLabel: string;
+  options: string[];
+  value: string | null;
+  onChange: (value: string | null) => void;
+}) {
+  if (options.length === 0) return null;
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={styles.chips}>
+      <Chip label={allLabel} selected={value === null} onPress={() => onChange(null)} />
+      {options.map((option) => (
+        <Chip
+          key={option}
+          label={option}
+          selected={value === option}
+          onPress={() => onChange(value === option ? null : option)}
+        />
+      ))}
+    </ScrollView>
   );
 }
 

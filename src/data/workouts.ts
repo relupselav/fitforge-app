@@ -2,10 +2,14 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 
 import { queryKeys } from '@/data/query-keys';
 import { formatRepRange, type RepRange } from '@/lib/format';
+import { toLoadType } from '@/lib/load';
 import { supabase } from '@/lib/supabase';
 
 /** Target sets and rep range for one exercise of a routine. */
 export type ExerciseTarget = { exerciseId: string; sets: number; reps: RepRange };
+
+/** A routine exercise's editable targets and whether it is done one side at a time. */
+export type ExerciseTargetUpdate = { id: string; sets: number; reps: RepRange; unilateral: boolean };
 
 /** Targets given to newly added exercises; editable afterwards. */
 export const DEFAULT_TARGET = { sets: 3, reps: { min: 8, max: 12 } } as const;
@@ -49,7 +53,7 @@ export function useWorkout(workoutId: string) {
       const { data, error } = await supabase
         .from('workouts')
         .select(
-          'id, name, description, workout_exercises(id, target_sets, target_reps, position, exercise:exercises(id, name, equipment, variant, muscle_group, user_id, exercise_notes(note)))',
+          'id, name, description, workout_exercises(id, target_sets, target_reps, unilateral, position, exercise:exercises(id, name, equipment, variant, muscle_group, load_type, supports_unilateral, user_id, exercise_notes(note)))',
         )
         .eq('id', workoutId)
         .order('position', { referencedTable: 'workout_exercises', ascending: true })
@@ -66,6 +70,8 @@ export function useWorkout(workoutId: string) {
             equipment: exercise.equipment,
             variant: exercise.variant,
             muscle_group: exercise.muscle_group,
+            loadType: toLoadType(exercise.load_type),
+            supportsUnilateral: exercise.supports_unilateral,
             isCustom: exercise.user_id !== null,
             note: exercise.exercise_notes[0]?.note ?? null,
           },
@@ -142,14 +148,18 @@ export function useAddWorkoutExercises(workoutId: string) {
   });
 }
 
-/** Updates an exercise's target sets and reps. */
+/** Updates an exercise's target sets and reps and whether it is done one side at a time. */
 export function useUpdateWorkoutExercise(workoutId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { id: string; sets: number; reps: RepRange }) => {
+    mutationFn: async (input: ExerciseTargetUpdate) => {
       const { error } = await supabase
         .from('workout_exercises')
-        .update({ target_sets: input.sets, target_reps: formatRepRange(input.reps) })
+        .update({
+          target_sets: input.sets,
+          target_reps: formatRepRange(input.reps),
+          unilateral: input.unilateral,
+        })
         .eq('id', input.id);
       if (error) throw error;
     },

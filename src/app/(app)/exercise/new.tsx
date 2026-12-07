@@ -20,6 +20,8 @@ export default function NewExerciseScreen() {
     equipment: null,
     variant: null,
     description: null,
+    loadType: 'weighted',
+    supportsUnilateral: false,
   });
   const [nameError, setNameError] = useState<string | null>(null);
 

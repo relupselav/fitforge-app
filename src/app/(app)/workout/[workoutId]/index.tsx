@@ -20,6 +20,7 @@ import {
   type WorkoutExerciseItem,
 } from '@/data/workouts';
 import { exerciseSetup } from '@/data/exercises';
+import { useSessionDraft } from '@/data/session-draft';
 import { confirm } from '@/lib/confirm';
 import { parseRepRange } from '@/lib/format';
 import { useTheme } from '@/providers/theme-provider';
@@ -27,6 +28,7 @@ import { useTheme } from '@/providers/theme-provider';
 const toConfig = (item: WorkoutExerciseItem): ExerciseConfig => ({
   sets: item.target_sets ?? 3,
   reps: parseRepRange(item.target_reps),
+  unilateral: item.unilateral,
 });
 
 /** A routine's exercises with inline editing of targets and the entry point to start a session. */
@@ -37,6 +39,8 @@ export default function WorkoutScreen() {
   const updateExercise = useUpdateWorkoutExercise(workoutId);
   const removeExercise = useRemoveWorkoutExercise(workoutId);
   const reorderExercises = useReorderWorkoutExercises(workoutId);
+  const sessionDraft = useSessionDraft();
+  const hasUnfinishedSession = sessionDraft.data?.workoutId === workoutId;
 
   // The row being edited and its unsaved values.
   const [draft, setDraft] = useState<{ id: string; config: ExerciseConfig } | null>(null);
@@ -117,6 +121,8 @@ export default function WorkoutScreen() {
                 name={item.exercise?.name ?? 'Ejercicio eliminado'}
                 setup={item.exercise && exerciseSetup(item.exercise)}
                 note={item.exercise?.note}
+                // Also shown when the exercise no longer supports it, so the switch can be turned off.
+                supportsUnilateral={item.exercise?.supportsUnilateral || item.unilateral}
                 value={editing ? draft.config : toConfig(item)}
                 onChange={(config) => setDraft({ id: item.id, config })}
                 expanded={editing}
@@ -156,7 +162,7 @@ export default function WorkoutScreen() {
         </Link>
         {items.length ? (
           <Link href={{ pathname: '/workout/[workoutId]/session', params: { workoutId } }} asChild>
-            <Button title="Empezar entrenamiento" />
+            <Button title={hasUnfinishedSession ? 'Continuar entrenamiento' : 'Empezar entrenamiento'} />
           </Link>
         ) : null}
       </BottomBar>

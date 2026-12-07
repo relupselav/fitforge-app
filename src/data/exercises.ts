@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 import { useMemo, useState } from 'react';
 
 import { queryKeys } from '@/data/query-keys';
+import { toLoadType, type LoadType } from '@/lib/load';
 import { supabase } from '@/lib/supabase';
 
 /** Postgres error code for a foreign-key violation. */
@@ -19,13 +20,20 @@ export type Exercise = {
   /** Grip, one side at a time or body position, e.g. "Agarre supino"; not part of the name. */
   variant: string | null;
   description: string | null;
+  /** What a set's weight means: the load, nothing (bodyweight) or the assistance. */
+  loadType: LoadType;
+  /** Can be done one side at a time: routines offer a "Unilateral" switch for it. */
+  supportsUnilateral: boolean;
   /** Created by the user (editable and deletable) rather than part of the shared catalogue. */
   isCustom: boolean;
   note: string | null;
 };
 
 /** The editable fields of a personal exercise. */
-export type ExerciseFields = Pick<Exercise, 'name' | 'equipment' | 'variant' | 'muscle_group' | 'description'>;
+export type ExerciseFields = Pick<
+  Exercise,
+  'name' | 'equipment' | 'variant' | 'muscle_group' | 'description' | 'loadType' | 'supportsUnilateral'
+>;
 
 /** Every list that shows exercise names or notes: the catalogue and the routines. */
 function invalidateExerciseLists(queryClient: QueryClient) {
@@ -43,11 +51,15 @@ export function useExercises() {
     queryFn: async (): Promise<Exercise[]> => {
       const { data, error } = await supabase
         .from('exercises')
-        .select('id, name, equipment, variant, muscle_group, description, user_id, exercise_notes(note)')
+        .select(
+          'id, name, equipment, variant, muscle_group, description, load_type, supports_unilateral, user_id, exercise_notes(note)',
+        )
         .order('name');
       if (error) throw error;
-      return data.map(({ user_id, exercise_notes, ...exercise }) => ({
+      return data.map(({ user_id, load_type, supports_unilateral, exercise_notes, ...exercise }) => ({
         ...exercise,
+        loadType: toLoadType(load_type),
+        supportsUnilateral: supports_unilateral,
         isCustom: user_id !== null,
         note: exercise_notes[0]?.note ?? null,
       }));
@@ -76,6 +88,8 @@ export function useCreateExercise() {
           variant: toNullable(fields.variant),
           muscle_group: toNullable(fields.muscle_group),
           description: toNullable(fields.description),
+          load_type: fields.loadType,
+          supports_unilateral: fields.supportsUnilateral,
         })
         .select('id')
         .single();
@@ -99,6 +113,8 @@ export function useUpdateExercise(exerciseId: string) {
           variant: toNullable(fields.variant),
           muscle_group: toNullable(fields.muscle_group),
           description: toNullable(fields.description),
+          load_type: fields.loadType,
+          supports_unilateral: fields.supportsUnilateral,
         })
         .eq('id', exerciseId);
       if (error) throw error;
@@ -152,26 +168,32 @@ const normalize = (value: string) =>
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase();
 
-/** Search text + muscle-group filter over the exercise catalogue. */
+/** The distinct non-empty values of one field across the exercises, sorted. */
+const distinctValues = (exercises: Exercise[] | undefined, field: 'muscle_group' | 'equipment') =>
+  [...new Set((exercises ?? []).map((e) => e[field]).filter((v): v is string => !!v))].sort((a, b) =>
+    a.localeCompare(b, 'es'),
+  );
+
+/** Search text + muscle-group and equipment filters over the exercise catalogue. */
 export function useExerciseFilter(exercises: Exercise[] | undefined) {
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<string | null>(null);
+  const [equipment, setEquipment] = useState<string | null>(null);
 
-  const groups = useMemo(
-    () => [...new Set((exercises ?? []).map((e) => e.muscle_group).filter((g): g is string => !!g))].sort(),
-    [exercises],
-  );
+  const groups = useMemo(() => distinctValues(exercises, 'muscle_group'), [exercises]);
+  const equipments = useMemo(() => distinctValues(exercises, 'equipment'), [exercises]);
 
   const filtered = useMemo(() => {
     const q = normalize(query.trim());
     return (exercises ?? []).filter(
       (e) =>
         (!group || e.muscle_group === group) &&
+        (!equipment || e.equipment === equipment) &&
         (!q || [e.name, e.equipment, e.variant].some((text) => text && normalize(text).includes(q))),
     );
-  }, [exercises, query, group]);
+  }, [exercises, query, group, equipment]);
 
-  return { query, setQuery, group, setGroup, groups, filtered };
+  return { query, setQuery, group, setGroup, groups, equipment, setEquipment, equipments, filtered };
 }
 
 /**

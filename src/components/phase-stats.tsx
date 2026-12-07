@@ -7,6 +7,7 @@ import { exerciseSetup } from '@/data/exercises';
 import type { useLogs } from '@/data/logs';
 import { buildCycleModel, phaseOn, PHASES, toISODate, type Phase } from '@/lib/cycle';
 import { formatWeight } from '@/lib/format';
+import { countsAsLoad, toLoadType } from '@/lib/load';
 import { toKg, toWeightUnit } from '@/lib/weight';
 import { makeStyles, useTheme } from '@/providers/theme-provider';
 
@@ -54,7 +55,7 @@ export function PhaseStats({ logs, cycleDays }: { logs: Log[]; cycleDays: CycleD
     if (info && day.energy !== null) energyByPhase.get(info.phase)!.push(day.energy);
   }
 
-  // The exercises done in the most sessions.
+  // The weighted exercises done in the most sessions.
   const sessionsPerExercise = new Map<
     string,
     { exercise: NonNullable<Log['sets'][number]['exercise']>; count: number }
@@ -62,7 +63,8 @@ export function PhaseStats({ logs, cycleDays }: { logs: Log[]; cycleDays: CycleD
   for (const log of logs) {
     const seen = new Set<string>();
     for (const set of log.sets) {
-      if (!set.exercise || seen.has(set.exercise.id)) continue;
+      // Top weight only means something for external weight (not bodyweight or assistance).
+      if (!set.exercise || seen.has(set.exercise.id) || !countsAsLoad(toLoadType(set.exercise.load_type))) continue;
       seen.add(set.exercise.id);
       const entry = sessionsPerExercise.get(set.exercise.id) ?? { exercise: set.exercise, count: 0 };
       entry.count++;
@@ -83,7 +85,8 @@ export function PhaseStats({ logs, cycleDays }: { logs: Log[]; cycleDays: CycleD
           Math.max(
             0,
             ...log.sets
-              .filter((s) => s.exercise?.id === exerciseId)
+              // Two-sided sets only: one-sided weights aren't comparable.
+              .filter((s) => s.exercise?.id === exerciseId && !s.unilateral)
               .map((s) => toKg(s.weight ?? 0, toWeightUnit(s.weight_unit))),
           ),
         )

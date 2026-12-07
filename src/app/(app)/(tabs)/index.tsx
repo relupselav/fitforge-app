@@ -1,6 +1,7 @@
 import { Link, router } from 'expo-router';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
+import { InterruptedSession } from '@/components/interrupted-session';
 import { Button } from '@/components/ui/button';
 import { HeaderButton } from '@/components/ui/header-button';
 import { ListItem } from '@/components/ui/list-item';
@@ -74,6 +75,8 @@ export default function RoutinesScreen() {
       <ScrollView
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.accent} />}>
+        <InterruptedSession />
+
         {plans.data.length > 0 ? (
           <View style={styles.section}>
             <Text variant="label" color="textMuted">

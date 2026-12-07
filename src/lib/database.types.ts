@@ -46,6 +46,8 @@ export type Database = {
           muscle_group: string | null;
           user_id: string | null;
           variant: string | null;
+          load_type: string;
+          supports_unilateral: boolean;
         };
         Insert: {
           id?: string;
@@ -56,6 +58,8 @@ export type Database = {
           muscle_group?: string | null;
           user_id?: string | null;
           variant?: string | null;
+          load_type?: string;
+          supports_unilateral?: boolean;
         };
         Update: {
           id?: string;
@@ -66,6 +70,8 @@ export type Database = {
           muscle_group?: string | null;
           user_id?: string | null;
           variant?: string | null;
+          load_type?: string;
+          supports_unilateral?: boolean;
         };
         Relationships: [];
       };
@@ -168,6 +174,7 @@ export type Database = {
           reps: number | null;
           weight: number | null;
           weight_unit: string;
+          unilateral: boolean;
           rir: number | null;
           notes: string | null;
           created_at: string;
@@ -183,6 +190,7 @@ export type Database = {
           reps?: number | null;
           weight?: number | null;
           weight_unit?: string;
+          unilateral?: boolean;
           rir?: number | null;
           notes?: string | null;
           created_at?: string;
@@ -198,6 +206,7 @@ export type Database = {
           reps?: number | null;
           weight?: number | null;
           weight_unit?: string;
+          unilateral?: boolean;
           rir?: number | null;
           notes?: string | null;
           created_at?: string;
@@ -259,6 +268,7 @@ export type Database = {
           exercise_id: string | null;
           target_sets: number | null;
           target_reps: string | null;
+          unilateral: boolean;
           target_rir: number | null;
           notes: string | null;
           position: number;
@@ -269,6 +279,7 @@ export type Database = {
           exercise_id?: string | null;
           target_sets?: number | null;
           target_reps?: string | null;
+          unilateral?: boolean;
           target_rir?: number | null;
           notes?: string | null;
           position?: number;
@@ -279,6 +290,7 @@ export type Database = {
           exercise_id?: string | null;
           target_sets?: number | null;
           target_reps?: string | null;
+          unilateral?: boolean;
           target_rir?: number | null;
           notes?: string | null;
           position?: number;
@@ -389,7 +401,13 @@ export type Database = {
         Returns: string;
       };
       log_workout: {
-        Args: { p_workout_id: string; p_duration_seconds: number; p_sets: Json };
+        Args: {
+          p_workout_id: string;
+          p_duration_seconds: number;
+          p_sets: Json;
+          p_date?: string | null;
+          p_started_at?: string | null;
+        };
         Returns: string;
       };
       reorder_workout_exercises: {
